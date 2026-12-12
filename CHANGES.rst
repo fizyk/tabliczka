@@ -3,6 +3,19 @@ CHANGELOG
 
 .. towncrier release notes start
 
+tabliczka 0.8.0 (2026-12-12)
+============================
+
+Features
+--------
+
+- Each Windows release now comes with ``NOTICES.txt`` and ``LICENSE.txt`` beside
+  ``tabliczka.exe``. ``NOTICES.txt`` names Python and the libraries the program
+  contains: Qt for Python and Qt under the GNU Lesser General Public License, version 3,
+  with links to their source code, and the copyright and licence notices of the others.
+  ``LICENSE.txt`` holds the GNU General Public License, version 3. (`#48 <https://github.com/fizyk/tabliczka/issues/48>`__)
+
+
 tabliczka 0.7.1 (2026-11-20)
 ============================
 
