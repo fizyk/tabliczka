@@ -80,7 +80,8 @@ class Divide:
     def generate(self, largest_number: int) -> Question:
         """Return a division question, each divisor and quotient equally likely."""
         divisor, quotient = choice(factor_pairs(largest_number))
-        return Question(f"{divisor * quotient}:{divisor}", quotient, self.id)
+        dividend = divisor * quotient
+        return Question(f"{dividend}:{divisor}", quotient, self.id)
 
 
 class DivideWithRemainder:
@@ -100,9 +101,8 @@ class DivideWithRemainder:
         )
         product = divisor * quotient
         remainder = randint(1, min(divisor - 1, largest_number - product))
-        return Question(
-            f"{product + remainder}:{divisor}", quotient, self.id, remainder=remainder
-        )
+        dividend = product + remainder
+        return Question(f"{dividend}:{divisor}", quotient, self.id, remainder=remainder)
 
 
 class Square:
