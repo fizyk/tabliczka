@@ -28,6 +28,7 @@ def division_with_remainder_only(monkeypatch: pytest.MonkeyPatch) -> None:
         "tabliczka.practice.service.choice", lambda operations: DIVIDE_WITH_REMAINDER
     )
     monkeypatch.setattr("tabliczka.exercises.service.randint", lambda low, high: low)
+    monkeypatch.setattr("tabliczka.exercises.service.choice", lambda pairs: pairs[0])
 
 
 @pytest.mark.parametrize(("typed", "correct"), [("2", True), ("4", False)])

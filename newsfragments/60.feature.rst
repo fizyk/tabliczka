@@ -1,0 +1,7 @@
+The largest number now limits the largest number your child sees in each question.
+In multiplication that is the product, so a largest number of 30 asks ``5x6`` but no
+longer ``12x25``. In division, with or without a remainder, it is the number being
+divided, and in squares and cubes it is the square or the cube. Addition and
+subtraction stay as they were. Without a chosen largest number, multiplication,
+division, division with remainder and squares go up to 100, and cubes up to 125.
+Division with remainder needs a largest number of at least 3.

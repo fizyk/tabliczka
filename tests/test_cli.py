@@ -158,6 +158,14 @@ def test_main(
         ),
         (["cwiczenie", "--dzialanie", "potegowanie"], "--dzialanie"),
         (["dodawanie", "--max", "1"], "--max"),
+        (
+            ["cwiczenie", "--max", "2"],
+            "Przy wybranych działaniach podaj co najmniej 3.",
+        ),
+        (
+            ["cwiczenie", "--dzialanie", "dzielenie-z-reszta", "--max", "2"],
+            "Przy wybranych działaniach podaj co najmniej 3.",
+        ),
         (["mnozenie", "--pytania", "0"], "--pytania"),
     ],
 )
@@ -268,6 +276,7 @@ def test_run_drill__remainder(
         "tabliczka.practice.service.choice", lambda operations: DIVIDE_WITH_REMAINDER
     )
     monkeypatch.setattr("tabliczka.exercises.service.randint", lambda low, high: low)
+    monkeypatch.setattr("tabliczka.exercises.service.choice", lambda pairs: pairs[0])
     drill = click.Command(
         "drill", callback=lambda: run_drill(["division_with_remainder"])
     )
@@ -287,6 +296,7 @@ def test_run_drill__stops_at_remainder(monkeypatch: pytest.MonkeyPatch) -> None:
         "tabliczka.practice.service.choice", lambda operations: DIVIDE_WITH_REMAINDER
     )
     monkeypatch.setattr("tabliczka.exercises.service.randint", lambda low, high: low)
+    monkeypatch.setattr("tabliczka.exercises.service.choice", lambda pairs: pairs[0])
     drill = click.Command(
         "drill", callback=lambda: run_drill(["division_with_remainder"])
     )

@@ -2,7 +2,7 @@
 
 from collections import Counter
 from collections.abc import Sequence
-from random import randint
+from random import choice, randint
 
 from tabliczka.exercises.models import Operation, Question
 
@@ -35,74 +35,99 @@ class Subtract:
         return Question(f"{minuend}-{x}", minuend - x, self.id)
 
 
+def factor_pairs(
+    largest_product: int, smallest_first_factor: int = 1
+) -> list[tuple[int, int]]:
+    """Return each ordered pair of factors whose product is at most ``largest_product``.
+
+    The first factor is at least ``smallest_first_factor``, the second at least 1.
+    """
+    return [
+        (first, second)
+        for first in range(smallest_first_factor, largest_product + 1)
+        for second in range(1, largest_product // first + 1)
+    ]
+
+
+def largest_base(largest_power: int, exponent: int) -> int:
+    """Return the largest base whose power ``exponent`` is at most ``largest_power``."""
+    base = 1
+    while (base + 1) ** exponent <= largest_power:
+        base += 1
+    return base
+
+
 class Multiply:
-    """Multiplication of two factors, each at most the largest number."""
+    """Multiplication of two factors whose product is at most the largest number."""
 
     id = "multiplication"
-    default_largest_number = 10
+    default_largest_number = 100
     smallest_largest_number = 1
 
     def generate(self, largest_number: int) -> Question:
-        """Return a multiplication question."""
-        x = randint(1, largest_number)
-        y = randint(1, largest_number)
+        """Return a multiplication question, each pair of factors equally likely."""
+        x, y = choice(factor_pairs(largest_number))
         return Question(f"{x}x{y}", x * y, self.id)
 
 
 class Divide:
-    """Division ``(x*y):x``, with ``x`` and ``y`` at most the largest number."""
+    """Division ``(x*y):x``, with the dividend at most the largest number."""
 
     id = "division"
-    default_largest_number = 10
+    default_largest_number = 100
     smallest_largest_number = 1
 
     def generate(self, largest_number: int) -> Question:
-        """Return a division question."""
-        x = randint(1, largest_number)
-        y = randint(1, largest_number)
-        product = x * y
-        return Question(f"{product}:{x}", y, self.id)
+        """Return a division question, each divisor and quotient equally likely."""
+        divisor, quotient = choice(factor_pairs(largest_number))
+        return Question(f"{divisor * quotient}:{divisor}", quotient, self.id)
 
 
 class DivideWithRemainder:
-    """Division with a remainder; divisor and quotient at most the largest number."""
+    """Division with a remainder, with the dividend at most the largest number."""
 
     id = "division_with_remainder"
-    default_largest_number = 10
-    smallest_largest_number = 2
+    default_largest_number = 100
+    smallest_largest_number = 3
 
     def generate(self, largest_number: int) -> Question:
-        """Return a division question whose remainder is at least 1."""
-        divisor = randint(2, largest_number)
-        quotient = randint(1, largest_number)
-        remainder = randint(1, divisor - 1)
-        dividend = divisor * quotient + remainder
-        return Question(f"{dividend}:{divisor}", quotient, self.id, remainder=remainder)
+        """Return a division question whose remainder is at least 1.
+
+        Each divisor and quotient is equally likely, as in division without one.
+        """
+        divisor, quotient = choice(
+            factor_pairs(largest_number - 1, smallest_first_factor=2)
+        )
+        product = divisor * quotient
+        remainder = randint(1, min(divisor - 1, largest_number - product))
+        return Question(
+            f"{product + remainder}:{divisor}", quotient, self.id, remainder=remainder
+        )
 
 
 class Square:
-    """The square of a base at most the largest number."""
+    """The square of a base, with the square at most the largest number."""
 
     id = "square"
-    default_largest_number = 10
+    default_largest_number = 100
     smallest_largest_number = 1
 
     def generate(self, largest_number: int) -> Question:
         """Return a question about a square."""
-        base = randint(1, largest_number)
+        base = randint(1, largest_base(largest_number, exponent=2))
         return Question(f"{base}²", base**2, self.id)
 
 
 class Cube:
-    """The cube of a base at most the largest number."""
+    """The cube of a base, with the cube at most the largest number."""
 
     id = "cube"
-    default_largest_number = 5
+    default_largest_number = 125
     smallest_largest_number = 1
 
     def generate(self, largest_number: int) -> Question:
         """Return a question about a cube."""
-        base = randint(1, largest_number)
+        base = randint(1, largest_base(largest_number, exponent=3))
         return Question(f"{base}³", base**3, self.id)
 
 
