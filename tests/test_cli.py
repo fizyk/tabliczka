@@ -24,8 +24,7 @@ DRILL_PROMPT = "Co ćwiczymy? (dodawanie, mnozenie, cwiczenie): "
         "typed",
         "output",
         "operation_ids",
-        "largest_number",
-        "question_count",
+        "limits",
     ),
     [
         (
@@ -33,40 +32,42 @@ DRILL_PROMPT = "Co ćwiczymy? (dodawanie, mnozenie, cwiczenie): "
             "",
             f"Witaj Ala!\n{ADDITION_INTRO}",
             ["add", "subtract"],
-            None,
-            None,
+            {"largest_number": None, "question_count": None},
         ),
         (
             ["--imie", "Ala", "mnozenie", "--max", "12", "--pytania", "20"],
             "",
             f"Witaj Ala!\n{MULTIPLICATION_INTRO}",
             ["multiplication", "division"],
-            12,
-            20,
+            {"largest_number": 12, "largest_factor": None, "question_count": 20},
+        ),
+        (
+            ["--imie", "Ala", "mnozenie", "--max", "30", "--max-czynnik", "10"],
+            "",
+            f"Witaj Ala!\n{MULTIPLICATION_INTRO}",
+            ["multiplication", "division"],
+            {"largest_number": 30, "largest_factor": 10, "question_count": None},
         ),
         (
             ["dodawanie", "--max", "30"],
             "Ala\n",
             f"{NAME_PROMPT}Ala\nWitaj Ala!\n{ADDITION_INTRO}",
             ["add", "subtract"],
-            30,
-            None,
+            {"largest_number": 30, "question_count": None},
         ),
         (
             ["--imie", "Ala"],
             "mnozenie\n",
             f"Witaj Ala!\n{DRILL_PROMPT}mnozenie\n{MULTIPLICATION_INTRO}",
             ["multiplication", "division"],
-            None,
-            None,
+            {"largest_number": None, "largest_factor": None, "question_count": None},
         ),
         (
             [],
             "Ala\ndodawanie\n",
             f"{NAME_PROMPT}Ala\nWitaj Ala!\n{DRILL_PROMPT}dodawanie\n{ADDITION_INTRO}",
             ["add", "subtract"],
-            None,
-            None,
+            {"largest_number": None, "question_count": None},
         ),
         (
             ["--imie", "Ala"],
@@ -81,8 +82,7 @@ DRILL_PROMPT = "Co ćwiczymy? (dodawanie, mnozenie, cwiczenie): "
                 "square",
                 "cube",
             ],
-            None,
-            None,
+            {"largest_number": None, "largest_factor": None, "question_count": None},
         ),
         (
             [
@@ -95,14 +95,15 @@ DRILL_PROMPT = "Co ćwiczymy? (dodawanie, mnozenie, cwiczenie): "
                 "dodawanie",
                 "--max",
                 "50",
+                "--max-czynnik",
+                "5",
                 "--pytania",
                 "5",
             ],
             "",
             f"Witaj Ala!\n{CHOSEN_INTRO}",
             ["division", "add"],
-            50,
-            5,
+            {"largest_number": 50, "largest_factor": 5, "question_count": 5},
         ),
         (
             [
@@ -119,8 +120,7 @@ DRILL_PROMPT = "Co ćwiczymy? (dodawanie, mnozenie, cwiczenie): "
             "",
             f"Witaj Ala!\n{CHOSEN_INTRO}",
             ["division_with_remainder", "square", "cube"],
-            None,
-            None,
+            {"largest_number": None, "largest_factor": None, "question_count": None},
         ),
     ],
 )
@@ -130,8 +130,7 @@ def test_main(
     typed: str,
     output: str,
     operation_ids: list[str],
-    largest_number: int | None,
-    question_count: int | None,
+    limits: dict[str, int | None],
 ) -> None:
     """The learner is greeted and the drill starts, asking for what was not given."""
     # Given
@@ -144,9 +143,7 @@ def test_main(
     # Then
     assert result.exit_code == 0
     assert result.output == output
-    run_drill_mock.assert_called_once_with(
-        operation_ids, largest_number=largest_number, question_count=question_count
-    )
+    run_drill_mock.assert_called_once_with(operation_ids, **limits)
 
 
 @pytest.mark.parametrize(
@@ -167,6 +164,16 @@ def test_main(
             "Przy wybranych działaniach podaj co najmniej 3.",
         ),
         (["mnozenie", "--pytania", "0"], "--pytania"),
+        (["dodawanie", "--max-czynnik", "3"], "No such option '--max-czynnik'"),
+        (["mnozenie", "--max-czynnik", "0"], "--max-czynnik"),
+        (
+            ["cwiczenie", "--dzialanie", "dodawanie", "--max-czynnik", "3"],
+            "Wybrane działania nie mają czynników.",
+        ),
+        (
+            ["cwiczenie", "--max-czynnik", "1"],
+            "Przy wybranych działaniach podaj co najmniej 2.",
+        ),
     ],
 )
 def test_main__rejects(

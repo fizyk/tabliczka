@@ -16,20 +16,25 @@ class Drill:
         operation_ids: Sequence[str],
         *,
         largest_number: int | None = None,
+        largest_factor: int | None = None,
         question_count: int | None = None,
     ) -> None:
         """Start a drill of the operations with the given ids, with no answers yet.
 
         Reject no operation ids, a ``largest_number`` below an operation's
-        ``smallest_largest_number`` and a ``question_count`` below 1.
+        ``smallest_largest_number``, a ``largest_factor`` when no operation has
+        factors or below one's ``smallest_largest_factor``, and a ``question_count``
+        below 1.
         """
         self.operations = get_operations(operation_ids)
         service.check_drill(
             self.operations,
             largest_number=largest_number,
+            largest_factor=largest_factor,
             question_count=question_count,
         )
         self.largest_number = largest_number
+        self.largest_factor = largest_factor
         self.question_count = question_count
         self.scoreboard = Scoreboard()
 
@@ -38,6 +43,7 @@ class Drill:
         return service.ask_questions(
             self.operations,
             largest_number=self.largest_number,
+            largest_factor=self.largest_factor,
             question_count=self.question_count,
         )
 

@@ -12,9 +12,10 @@ def check_drill(
     operations: Sequence[Operation],
     *,
     largest_number: int | None,
+    largest_factor: int | None,
     question_count: int | None,
 ) -> None:
-    """Reject a drill that could not ask its questions."""
+    """Reject a drill that could not ask its questions, or would ignore a limit."""
     if not operations:
         raise ValueError("A drill needs operation ids. Give at least one.")
     too_small_for = [
@@ -32,9 +33,37 @@ def check_drill(
             f"{[operation.id for operation in too_small_for]}. "
             f"Give {smallest_allowed} or more, or None."
         )
+    if largest_factor is not None:
+        check_largest_factor(operations, largest_factor)
     if question_count is not None and question_count < 1:
         raise ValueError(
             f"The question_count {question_count} is below 1. Give 1 or more, or None."
+        )
+
+
+def check_largest_factor(operations: Sequence[Operation], largest_factor: int) -> None:
+    """Reject a largest factor no operation has factors for, or one too small."""
+    smallest_largest_factors = {
+        operation.id: operation.smallest_largest_factor
+        for operation in operations
+        if operation.smallest_largest_factor is not None
+    }
+    if not smallest_largest_factors:
+        raise ValueError(
+            f"The largest_factor {largest_factor} limits none of the operation ids "
+            f"{[operation.id for operation in operations]}. "
+            "Give None, or add an operation with factors."
+        )
+    too_small_for = {
+        operation_id: smallest
+        for operation_id, smallest in smallest_largest_factors.items()
+        if largest_factor < smallest
+    }
+    if too_small_for:
+        raise ValueError(
+            f"The largest_factor {largest_factor} is too small for operation ids "
+            f"{list(too_small_for)}. "
+            f"Give {max(too_small_for.values())} or more, or None."
         )
 
 
@@ -42,18 +71,21 @@ def ask_questions(
     operations: Sequence[Operation],
     *,
     largest_number: int | None,
+    largest_factor: int | None,
     question_count: int | None,
 ) -> Iterator[Question]:
     """Yield questions about random operations, ``question_count`` of them if set.
 
-    Each operation uses ``largest_number``, or its own default when it is not given.
+    Each operation uses ``largest_number``, or its own default when it is not given,
+    and ``largest_factor``.
     """
     for _ in count() if question_count is None else range(question_count):
         operation = choice(operations)
         yield operation.generate(
             operation.default_largest_number
             if largest_number is None
-            else largest_number
+            else largest_number,
+            largest_factor=largest_factor,
         )
 
 
