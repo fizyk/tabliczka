@@ -7,6 +7,9 @@ NAME_LABEL = "Jak masz na imię?"
 OPERATIONS_LABEL = "Co ćwiczymy?"
 LARGEST_NUMBER_LABEL = "Największa liczba:"
 LARGEST_FACTOR_LABEL = "Największy czynnik:"
+LARGEST_FACTOR_TOOLTIP = (
+    "W mnożeniu ogranicza oba czynniki, a w dzieleniu dzielnik i wynik."
+)
 QUESTION_COUNT_LABEL = "Liczba pytań:"
 DEFAULT_LARGEST_NUMBER_TEXT = "jak zwykle"
 NO_LARGEST_FACTOR_TEXT = "bez limitu"

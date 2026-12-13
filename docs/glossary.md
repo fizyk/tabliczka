@@ -35,8 +35,8 @@ Polish terms are what the learner sees; identifiers are English.
 | largest number (max, Największa liczba) | The highest value of the largest number in a question: the sum for addition, the minuend for subtraction, the product for multiplication, the dividend for division and division with remainder, the square or the cube for squares and cubes. | `largest_number`; `--max` on the command line; `LARGEST_NUMBER_LABEL` in the window | `src/tabliczka/exercises/models/operation.py`, `Operation.generate` |
 | default largest number (jak zwykle) | The largest number an operation uses when the drill does not choose one: 20 for addition and subtraction, 125 for cubes, 100 for the others. | `default_largest_number`; shown as `DEFAULT_LARGEST_NUMBER_TEXT` in the window | `src/tabliczka/exercises/models/operation.py`, `Operation.default_largest_number` |
 | smallest largest number | The lowest largest number an operation can ask questions with: 2 for addition and subtraction, 3 for division with remainder, 1 for the others. | `smallest_largest_number` | `src/tabliczka/exercises/models/operation.py`, `Operation.smallest_largest_number` |
-| largest factor (max-czynnik, Największy czynnik) | The highest factor a drill allows: both factors in multiplication, the divisor and the quotient in division and division with remainder. Without it only the largest number limits them. | `largest_factor`; `--max-czynnik` on the command line; `LARGEST_FACTOR_LABEL` in the window | `src/tabliczka/exercises/models/operation.py`, `Operation.generate` |
-| smallest largest factor | The lowest largest factor an operation can ask questions with: 1 for multiplication and division, 2 for division with remainder, and none for operations without factors, which reject a largest factor when no other operation in the drill has factors. | `smallest_largest_factor` | `src/tabliczka/exercises/models/operation.py`, `Operation.smallest_largest_factor` |
+| largest factor (max-czynnik, Największy czynnik, bez limitu) | The highest factor a drill allows: both factors in multiplication, the divisor and the quotient in division and division with remainder. Without it only the largest number limits them. | `largest_factor`; `--max-czynnik` on the command line; `LARGEST_FACTOR_LABEL`, `LARGEST_FACTOR_TOOLTIP` and `NO_LARGEST_FACTOR_TEXT` in the window | `src/tabliczka/exercises/models/operation.py`, `Operation.generate` |
+| smallest largest factor | The lowest largest factor an operation can ask questions with: 1 for multiplication and division, 2 for division with remainder, and none for an operation without factors. | `smallest_largest_factor` | `src/tabliczka/exercises/models/operation.py`, `Operation.smallest_largest_factor` |
 | number of questions (pytania, Liczba pytań) | How many questions a drill asks before the summary; without it the drill lasts until the learner stops. | `question_count`; `--pytania` on the command line; `QUESTION_COUNT_LABEL` in the window | `src/tabliczka/practice/drill.py`, `Drill.question_count` |
 
 ## Scoring
@@ -111,6 +111,8 @@ Polish terms are what the learner sees; identifiers are English.
 
 ## One word, two meanings
 
+- **factor.** Strictly an operand of a multiplication; in `largest_factor` and
+  `factor_pairs` it also covers a division's divisor and quotient.
 - **`score`.** `Scoreboard.score` returns one operation's `Score`; the drill as a
   whole has `Summary.total`, also a `Score`.
 - **ćwiczenie.** The copy uses it for any drill; the `cwiczenie` command is the

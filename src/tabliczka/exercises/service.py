@@ -52,11 +52,12 @@ def factor_pairs(
     Both factors are at most ``largest_factor`` when it is given. The first factor
     is at least ``smallest_first_factor``, the second at least 1.
     """
-    factor_limit = largest_number if largest_factor is None else largest_factor
+    if largest_factor is None or largest_factor > largest_number:
+        largest_factor = largest_number
     return [
         (first, second)
-        for first in range(smallest_first_factor, min(largest_number, factor_limit) + 1)
-        for second in range(1, min(largest_number // first, factor_limit) + 1)
+        for first in range(smallest_first_factor, largest_factor + 1)
+        for second in range(1, min(largest_number // first, largest_factor) + 1)
     ]
 
 

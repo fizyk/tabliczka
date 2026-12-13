@@ -15,6 +15,7 @@ from tabliczka.profiles.models import Profile
 from tabliczka.ui.gui.text import (
     DEFAULT_LARGEST_NUMBER_TEXT,
     LARGEST_FACTOR_LABEL,
+    LARGEST_FACTOR_TOOLTIP,
     LARGEST_NUMBER_LABEL,
     NAME_LABEL,
     NO_LARGEST_FACTOR_TEXT,
@@ -50,6 +51,7 @@ class StartPage(QWidget):
         self.largest_factor = QSpinBox()
         self.largest_factor.setMaximum(LARGEST_NUMBER_LIMIT)
         self.largest_factor.setSpecialValueText(NO_LARGEST_FACTOR_TEXT)
+        self.largest_factor.setToolTip(LARGEST_FACTOR_TOOLTIP)
         self.question_count = QSpinBox()
         self.question_count.setMaximum(QUESTION_COUNT_LIMIT)
         self.question_count.setSpecialValueText(NO_QUESTION_COUNT_TEXT)
@@ -142,12 +144,12 @@ class StartPage(QWidget):
         self.start_button.setEnabled(bool(self.learner_name() and operation_ids))
 
 
-def keep_within(limit: QSpinBox, smallest_values: list[int]) -> None:
+def keep_within(limit: QSpinBox, smallest_allowed: list[int]) -> None:
     """Raise a chosen limit to the largest of the smallest values the operations take.
 
     The box's minimum stays one below, standing for no chosen limit.
     """
-    smallest = max(smallest_values, default=1)
+    smallest = max(smallest_allowed, default=1)
     chosen = None if limit.value() == limit.minimum() else limit.value()
     limit.setMinimum(smallest - 1)
     limit.setValue(limit.minimum() if chosen is None else max(chosen, smallest))

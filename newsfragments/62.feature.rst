@@ -1,4 +1,4 @@
-Set a largest factor next to the largest number, in the window or with
-``--max-czynnik`` on the command line: multiplication then keeps both factors
-within it, and division the divisor and the answer, so a largest number of 30 with a
+The largest factor, set next to the largest number in the window or with
+``--max-czynnik`` on the command line, keeps both factors in multiplication within
+it, and the divisor and the answer in division, so a largest number of 30 with a
 largest factor of 10 no longer asks ``2x15``.

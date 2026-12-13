@@ -143,8 +143,9 @@ largest_factor_option = click.option(
     "--max-czynnik",
     "largest_factor",
     type=click.IntRange(min=1),
-    help="Ustala największy czynnik w mnożeniu, a w dzieleniu największy dzielnik "
-    "i iloraz; bez tej opcji ogranicza je tylko --max.",
+    help="Ustala największy czynnik w mnożeniu, "
+    "a w dzieleniu największy dzielnik i iloraz; "
+    "bez tej opcji ogranicza je tylko --max.",
 )
 
 
@@ -252,8 +253,8 @@ def check_largest_factor(operations: Sequence[Operation], largest_factor: int) -
     ]
     if not smallest_largest_factors:
         raise click.BadParameter(
-            "Wybrane działania nie mają czynników. Pomiń tę opcję albo wybierz "
-            "mnożenie lub dzielenie.",
+            "Wybrane działania nie mają czynników. "
+            "Pomiń tę opcję albo wybierz mnożenie, dzielenie lub dzielenie z resztą.",
             param_hint="'--max-czynnik'",
         )
     smallest = max(smallest_largest_factors)
