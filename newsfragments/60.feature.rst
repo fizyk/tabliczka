@@ -1,0 +1,4 @@
+The largest number now limits the biggest number in each question: the product in
+multiplication, so 30 no longer asks ``12x25``, the dividend in division, and the
+square or the cube. Without a chosen largest number, these questions go up to 100,
+and cubes up to 125.

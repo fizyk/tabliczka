@@ -6,6 +6,7 @@ from contextlib import suppress
 import click
 from click import Abort
 
+from tabliczka.exercises import get_operations
 from tabliczka.practice import Drill
 from tabliczka.practice.models import Score, Summary
 from tabliczka.ui.text import (
@@ -119,10 +120,10 @@ def drill_options[CommandFunction: Callable[..., None]](
         "--max",
         "largest_number",
         type=click.IntRange(min=2),
-        help="Ustala największą liczbę w pytaniach (sumę, odjemną, czynnik, "
-        "dzielnik i iloraz albo podstawę potęgi); "
-        "domyślnie 20 przy dodawaniu i odejmowaniu, 5 przy sześcianach, "
-        "a 10 przy pozostałych działaniach.",
+        help="Ustala największą liczbę w pytaniach (sumę, odjemną, iloczyn, "
+        "dzielną albo potęgę); "
+        "domyślnie 20 przy dodawaniu i odejmowaniu, 125 przy sześcianach, "
+        "a 100 przy pozostałych działaniach.",
     )(command)
     return click.option(
         "--pytania",
@@ -201,9 +202,18 @@ def cwiczenie(
     operation_ids: Sequence[str], largest_number: int | None, question_count: int | None
 ) -> None:
     """Drill the chosen operations, all of them when none is chosen."""
+    operation_ids = operation_ids or list(OPERATION_IDS_BY_NAME.values())
+    smallest = max(
+        operation.smallest_largest_number for operation in get_operations(operation_ids)
+    )
+    if largest_number is not None and largest_number < smallest:
+        raise click.BadParameter(
+            f"Przy wybranych działaniach podaj co najmniej {smallest}.",
+            param_hint="'--max'",
+        )
     click.echo("Ćwiczymy wybrane działania!")
     run_drill(
-        operation_ids or list(OPERATION_IDS_BY_NAME.values()),
+        operation_ids,
         largest_number=largest_number,
         question_count=question_count,
     )

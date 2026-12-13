@@ -41,8 +41,8 @@ Views stay in `ui/`; a domain package holds no view code.
 - `exercises` - one class per operation (`Add`, `Subtract`, `Multiply`, `Divide`,
   `DivideWithRemainder`, `Square`, `Cube`) in `service.py`, satisfying the `Operation`
   protocol, kept as singletons in `OPERATIONS_BY_ID`. Each builds a `Question` whose
-  largest number, at most `largest_number`, is the operation's own choice (the sum,
-  the minuend, each factor, the base), and has its own `default_largest_number` and
+  largest number, the sum, minuend, product, dividend or power, is at most
+  `largest_number`, and has its own `default_largest_number` and
   the smallest `largest_number` it accepts, `smallest_largest_number`. It holds no
   Polish text: a question carries only its `expression`, such as `2+4`, its `answer`
   and, for division with remainder only, its `remainder`.

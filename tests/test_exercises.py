@@ -14,30 +14,34 @@ from tabliczka.exercises.service import (
     MULTIPLY,
     SQUARE,
     SUBTRACT,
+    factor_pairs,
+    largest_base,
 )
 
 
 @pytest.mark.parametrize(
     (
         "operation",
+        "numbers",
         "expected_expression",
         "expected_answer",
         "expected_remainder",
         "expected_id",
     ),
     [
-        (ADD, "2+4", 6, None, "add"),
-        (SUBTRACT, "6-2", 4, None, "subtract"),
-        (MULTIPLY, "6x2", 12, None, "multiplication"),
-        (DIVIDE, "12:6", 2, None, "division"),
-        (DIVIDE_WITH_REMAINDER, "15:6", 2, 3, "division_with_remainder"),
-        (SQUARE, "6²", 36, None, "square"),
-        (CUBE, "6³", 216, None, "cube"),
+        (ADD, (6, 2), "2+4", 6, None, "add"),
+        (SUBTRACT, (6, 2), "6-2", 4, None, "subtract"),
+        (MULTIPLY, (), "6x2", 12, None, "multiplication"),
+        (DIVIDE, (), "12:6", 2, None, "division"),
+        (DIVIDE_WITH_REMAINDER, (3,), "15:6", 2, 3, "division_with_remainder"),
+        (SQUARE, (6,), "6²", 36, None, "square"),
+        (CUBE, (6,), "6³", 216, None, "cube"),
     ],
 )
 def test_generate(
     monkeypatch: pytest.MonkeyPatch,
     operation: Operation,
+    numbers: tuple[int, ...],
     expected_expression: str,
     expected_answer: int,
     expected_remainder: int | None,
@@ -45,13 +49,14 @@ def test_generate(
 ) -> None:
     """Generated questions keep their expression, answer, remainder and operation id."""
     # Given
-    numbers = iter((6, 2, 3))
+    chosen_numbers = iter(numbers)
     monkeypatch.setattr(
-        "tabliczka.exercises.service.randint", lambda low, high: next(numbers)
+        "tabliczka.exercises.service.randint", lambda low, high: next(chosen_numbers)
     )
+    monkeypatch.setattr("tabliczka.exercises.service.choice", lambda pairs: (6, 2))
 
     # When
-    question = operation.generate(10)
+    question = operation.generate(1000)
 
     # Then
     assert question.expression == expected_expression
@@ -65,17 +70,17 @@ def test_generate(
     [
         (ADD, 20),
         (SUBTRACT, 20),
-        (MULTIPLY, 10),
-        (DIVIDE, 10),
-        (DIVIDE_WITH_REMAINDER, 10),
-        (SQUARE, 10),
-        (CUBE, 5),
+        (MULTIPLY, 100),
+        (DIVIDE, 100),
+        (DIVIDE_WITH_REMAINDER, 100),
+        (SQUARE, 100),
+        (CUBE, 125),
     ],
 )
 def test_default_largest_number(
     operation: Operation, default_largest_number: int
 ) -> None:
-    """Addition and subtraction default to 20, cubes to 5, the others to 10."""
+    """Addition and subtraction default to 20, cubes to 125, the others to 100."""
     assert operation.default_largest_number == default_largest_number
 
 
@@ -86,7 +91,7 @@ def test_default_largest_number(
         (SUBTRACT, 2),
         (MULTIPLY, 1),
         (DIVIDE, 1),
-        (DIVIDE_WITH_REMAINDER, 2),
+        (DIVIDE_WITH_REMAINDER, 3),
         (SQUARE, 1),
         (CUBE, 1),
     ],
@@ -129,52 +134,89 @@ def test_generate__sum_within_largest_number(
 
 
 @pytest.mark.parametrize("operation", [MULTIPLY, DIVIDE])
-def test_generate__factors_within_largest_number(operation: Operation) -> None:
-    """Multiplication and division keep each factor within ``largest_number``."""
+@pytest.mark.parametrize("largest_number", [1, 30])
+def test_generate__product_within_largest_number(
+    operation: Operation, largest_number: int
+) -> None:
+    """Multiplication keeps the product, and division the dividend, within the limit."""
     for _ in range(100):
         # When
-        question = operation.generate(5)
+        question = operation.generate(largest_number)
 
         # Then
         first, second = numbers_in(question.expression)
         if operation is MULTIPLY:
             factors = [first, second]
-            assert question.answer == first * second
+            product = question.answer
         else:
             factors = [second, question.answer]
-            assert first == second * question.answer
-        assert all(1 <= factor <= 5 for factor in factors)
+            product = first
+        assert all(factor >= 1 for factor in factors)
+        assert product == factors[0] * factors[1] <= largest_number
 
 
-def test_generate__remainder_below_divisor() -> None:
-    """Division with remainder keeps the divisor and quotient within the limit.
+@pytest.mark.parametrize("largest_number", [3, 30])
+def test_generate__dividend_within_largest_number(largest_number: int) -> None:
+    """Division with remainder keeps the dividend within ``largest_number``.
 
     The remainder stays between 1 and one below the divisor.
     """
     for _ in range(100):
         # When
-        question = DIVIDE_WITH_REMAINDER.generate(5)
+        question = DIVIDE_WITH_REMAINDER.generate(largest_number)
 
         # Then
         dividend, divisor = numbers_in(question.expression)
         assert question.remainder is not None
         assert dividend == divisor * question.answer + question.remainder
-        assert 2 <= divisor <= 5
-        assert 1 <= question.answer <= 5
+        assert dividend <= largest_number
+        assert divisor >= 2
+        assert question.answer >= 1
         assert 1 <= question.remainder < divisor
 
 
 @pytest.mark.parametrize(("operation", "power"), [(SQUARE, 2), (CUBE, 3)])
-def test_generate__base_within_largest_number(operation: Operation, power: int) -> None:
-    """Squares and cubes keep the base within ``largest_number``."""
+@pytest.mark.parametrize("largest_number", [1, 30])
+def test_generate__power_within_largest_number(
+    operation: Operation, power: int, largest_number: int
+) -> None:
+    """Squares and cubes keep the square or the cube within ``largest_number``."""
     for _ in range(100):
         # When
-        question = operation.generate(5)
+        question = operation.generate(largest_number)
 
         # Then
         [base] = numbers_in(question.expression)
-        assert 1 <= base <= 5
-        assert question.answer == base**power
+        assert base >= 1
+        assert question.answer == base**power <= largest_number
+
+
+def test_factor_pairs() -> None:
+    """Every ordered pair of factors within the product is listed once."""
+    assert factor_pairs(4) == [
+        (1, 1),
+        (1, 2),
+        (1, 3),
+        (1, 4),
+        (2, 1),
+        (2, 2),
+        (3, 1),
+        (4, 1),
+    ]
+
+
+def test_factor_pairs__smallest_first_factor() -> None:
+    """No pair starts below the smallest first factor."""
+    assert factor_pairs(4, smallest_first_factor=2) == [(2, 1), (2, 2), (3, 1), (4, 1)]
+
+
+@pytest.mark.parametrize(
+    ("largest_number", "exponent", "base"),
+    [(1, 2, 1), (99, 2, 9), (100, 2, 10), (124, 3, 4), (125, 3, 5)],
+)
+def test_largest_base(largest_number: int, exponent: int, base: int) -> None:
+    """The base is the largest whose power stays within ``largest_number``."""
+    assert largest_base(largest_number, exponent=exponent) == base
 
 
 def test_get_operations() -> None:

@@ -3,7 +3,7 @@
 import pytest
 
 from tabliczka.exercises.models import Question
-from tabliczka.exercises.service import ADD, DIVIDE, MULTIPLY
+from tabliczka.exercises.service import ADD, DIVIDE, SQUARE
 from tabliczka.practice import Drill
 from tabliczka.practice.models import Score, Scoreboard, Summary
 
@@ -94,14 +94,14 @@ def test_questions(
 
 @pytest.mark.parametrize(
     ("largest_number", "upper_bounds"),
-    [(None, [20, 10]), (7, [7, 7])],
+    [(None, [20, 10]), (49, [49, 7])],
 )
 def test_questions__largest_number(
     monkeypatch: pytest.MonkeyPatch, largest_number: int | None, upper_bounds: list[int]
 ) -> None:
     """Each operation uses ``largest_number`` when given, otherwise its default."""
     # Given
-    operations = iter((ADD, MULTIPLY))
+    operations = iter((ADD, SQUARE))
     monkeypatch.setattr(
         "tabliczka.practice.service.choice", lambda choices: next(operations)
     )
@@ -112,9 +112,7 @@ def test_questions__largest_number(
         return low
 
     monkeypatch.setattr("tabliczka.exercises.service.randint", randint)
-    drill = Drill(
-        ["add", "multiplication"], largest_number=largest_number, question_count=2
-    )
+    drill = Drill(["add", "square"], largest_number=largest_number, question_count=2)
 
     # When
     list(drill.questions())
