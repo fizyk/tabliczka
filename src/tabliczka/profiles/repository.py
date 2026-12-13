@@ -16,15 +16,23 @@ class ProfileRepository:
         self.path = path
 
     def read(self) -> Profile:
-        """Return the stored profile, or an empty one when there is no file."""
+        """Return the stored profile, or an empty one when there is no file.
+
+        A profile stored before the largest factor existed has none.
+        """
         try:
             text = self.path.read_text(encoding="utf-8")
         except FileNotFoundError:
             return Profile(
-                name="", operation_ids=(), largest_number=None, question_count=None
+                name="",
+                operation_ids=(),
+                largest_number=None,
+                largest_factor=None,
+                question_count=None,
             )
         fields = json.loads(text)
         fields["operation_ids"] = tuple(fields["operation_ids"])
+        fields.setdefault("largest_factor", None)
         return Profile(**fields)
 
     def write(self, profile: Profile) -> None:

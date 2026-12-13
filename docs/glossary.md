@@ -18,7 +18,7 @@ Polish terms are what the learner sees; identifiers are English.
 | cube (Sześciany) | The operation that asks for the cube of a base, the cube at most the largest number, written `4³`. | `CUBE`, class `Cube` | `src/tabliczka/exercises/service.py`, `Cube` |
 | operand | One of the two numbers an addition, subtraction or multiplication question is built from; in multiplication, a factor. | `x`, `y` | `src/tabliczka/exercises/service.py`, `Add.generate`, `Subtract.generate`, `Multiply.generate` |
 | product (iloczyn) | The result of a multiplication, the number its largest number limits. | `product` | `src/tabliczka/exercises/service.py`, `Multiply` |
-| factor pair | An ordered pair of factors whose product is within a limit; multiplication and both divisions pick one, each pair equally likely. | `factor_pairs` | `src/tabliczka/exercises/service.py`, `factor_pairs` |
+| factor pair | An ordered pair of factors whose product is within a limit, each factor within the largest factor when given; multiplication and both divisions pick one, each pair equally likely. | `factor_pairs` | `src/tabliczka/exercises/service.py`, `factor_pairs` |
 | minuend (odjemna) | The number a subtraction question subtracts from, `x+y`. | `minuend` | `src/tabliczka/exercises/service.py`, `Subtract.generate` |
 | dividend (dzielna) | The number a division question divides: `divisor × quotient`, plus the remainder in division with remainder. | `dividend` | `src/tabliczka/exercises/service.py`, `Divide.generate`, `DivideWithRemainder.generate` |
 | divisor (dzielnik) | The number a division question divides by. | `divisor` | `src/tabliczka/exercises/service.py`, `Divide.generate`, `DivideWithRemainder.generate` |
@@ -35,6 +35,8 @@ Polish terms are what the learner sees; identifiers are English.
 | largest number (max, Największa liczba) | The highest value of the largest number in a question: the sum for addition, the minuend for subtraction, the product for multiplication, the dividend for division and division with remainder, the square or the cube for squares and cubes. | `largest_number`; `--max` on the command line; `LARGEST_NUMBER_LABEL` in the window | `src/tabliczka/exercises/models/operation.py`, `Operation.generate` |
 | default largest number (jak zwykle) | The largest number an operation uses when the drill does not choose one: 20 for addition and subtraction, 125 for cubes, 100 for the others. | `default_largest_number`; shown as `DEFAULT_LARGEST_NUMBER_TEXT` in the window | `src/tabliczka/exercises/models/operation.py`, `Operation.default_largest_number` |
 | smallest largest number | The lowest largest number an operation can ask questions with: 2 for addition and subtraction, 3 for division with remainder, 1 for the others. | `smallest_largest_number` | `src/tabliczka/exercises/models/operation.py`, `Operation.smallest_largest_number` |
+| largest factor (max-czynnik, Największy czynnik) | The highest factor a drill allows: both factors in multiplication, the divisor and the quotient in division and division with remainder. Without it only the largest number limits them. | `largest_factor`; `--max-czynnik` on the command line; `LARGEST_FACTOR_LABEL` in the window | `src/tabliczka/exercises/models/operation.py`, `Operation.generate` |
+| smallest largest factor | The lowest largest factor an operation can ask questions with: 1 for multiplication and division, 2 for division with remainder, and none for operations without factors, which reject a largest factor when no other operation in the drill has factors. | `smallest_largest_factor` | `src/tabliczka/exercises/models/operation.py`, `Operation.smallest_largest_factor` |
 | number of questions (pytania, Liczba pytań) | How many questions a drill asks before the summary; without it the drill lasts until the learner stops. | `question_count`; `--pytania` on the command line; `QUESTION_COUNT_LABEL` in the window | `src/tabliczka/practice/drill.py`, `Drill.question_count` |
 
 ## Scoring
@@ -53,8 +55,8 @@ Polish terms are what the learner sees; identifiers are English.
 
 | Term | Definition | Canonical identifier | Where defined |
 |---|---|---|---|
-| profile | The learner name and the drill: the operations, the largest number and the number of questions, as chosen on the start page and saved for each user account at each start. | `Profile`; returned by `StartPage.profile`, shown by `StartPage` | `src/tabliczka/profiles/models/profile.py`, `Profile` |
-| empty profile | The profile of a user account with none saved: no learner name, no operations, each operation's default largest number and no limit on the number of questions. | `Profile` | `src/tabliczka/profiles/repository.py`, `ProfileRepository.read` |
+| profile | The learner name and the drill: the operations, the largest number, the largest factor and the number of questions, as chosen on the start page and saved for each user account at each start. | `Profile`; returned by `StartPage.profile`, shown by `StartPage` | `src/tabliczka/profiles/models/profile.py`, `Profile` |
+| empty profile | The profile of a user account with none saved: no learner name, no operations, each operation's default largest number, no largest factor and no limit on the number of questions. | `Profile` | `src/tabliczka/profiles/repository.py`, `ProfileRepository.read` |
 | profile file | The JSON file in the user account's app data folder that keeps the profile. | `profile_path`; file name `PROFILE_FILE_NAME` | `src/tabliczka/profiles/service.py`, `profile_path` |
 
 ## Releases
@@ -81,7 +83,7 @@ Polish terms are what the learner sees; identifiers are English.
 
 | Term | Definition | Canonical identifier | Where defined |
 |---|---|---|---|
-| start page (Zaczynamy) | The first page of the window, asking for the learner name and the drill: the operations, the largest number and the number of questions, showing the loaded profile. | `StartPage`; `start_button`, with its text in `START_BUTTON_TEXT` | `src/tabliczka/ui/gui/pages/start.py`, `StartPage` |
+| start page (Zaczynamy) | The first page of the window, asking for the learner name and the drill: the operations, the largest number, the largest factor and the number of questions, showing the loaded profile. | `StartPage`; `start_button`, with its text in `START_BUTTON_TEXT` | `src/tabliczka/ui/gui/pages/start.py`, `StartPage` |
 | question page | The page that asks a drill's questions one at a time. | `QuestionPage` | `src/tabliczka/ui/gui/pages/question.py`, `QuestionPage` |
 | stop button (Koniec) | The button that ends a drill in the window and shows the summary, as the stop word does on the command line. | `stop_button`, with its text in `STOP_BUTTON_TEXT` | `src/tabliczka/ui/gui/pages/question.py`, `QuestionPage` |
 | feedback (Dobrze, Niestety, źle) | What the learner is told after each answer: right, or wrong with the correct answer. | `CORRECT_FEEDBACK`, `wrong_feedback`, with the correct answer as said aloud in `answer_text`; coloured by `feedback_html` | `src/tabliczka/ui/text.py` |

@@ -6,7 +6,9 @@ from pytestqt.qtbot import QtBot
 from tabliczka.profiles.models import Profile
 from tabliczka.ui.gui.pages.start import StartPage
 
-EMPTY_PROFILE = Profile("", (), largest_number=None, question_count=None)
+EMPTY_PROFILE = Profile(
+    "", (), largest_number=None, largest_factor=None, question_count=None
+)
 
 
 def choose(page: StartPage, name: str, operation_ids: list[str]) -> None:
@@ -83,24 +85,93 @@ def test_start_page__largest_number_chosen(
 
 
 @pytest.mark.parametrize(
-    ("largest_number", "question_count", "profile"),
+    ("operation_ids", "minimum", "enabled"),
+    [
+        (["multiplication", "add"], 0, True),
+        (["division_with_remainder"], 1, True),
+        (["add", "square"], 0, False),
+    ],
+)
+def test_start_page__largest_factor_default(
+    qtbot: QtBot, operation_ids: list[str], minimum: int, *, enabled: bool
+) -> None:
+    """The largest factor stays unlimited until chosen.
+
+    It can be chosen only when an operation has factors.
+    """
+    # Given
+    page = StartPage(EMPTY_PROFILE)
+    qtbot.addWidget(page)
+
+    # When
+    choose(page, "Ala", operation_ids)
+
+    # Then
+    assert page.largest_factor.minimum() == minimum
+    assert page.largest_factor.text() == "bez limitu"
+    assert page.largest_factor.isEnabled() is enabled
+    assert page.chosen_largest_factor() is None
+
+
+@pytest.mark.parametrize(
+    ("operation_id", "largest_factor"),
+    [("division_with_remainder", 2), ("add", None)],
+)
+def test_start_page__largest_factor_chosen(
+    qtbot: QtBot, operation_id: str, largest_factor: int | None
+) -> None:
+    """A chosen largest factor is raised to what the operations allow.
+
+    It is dropped while no chosen operation has factors.
+    """
+    # Given
+    page = StartPage(EMPTY_PROFILE)
+    qtbot.addWidget(page)
+    choose(page, "Ala", ["multiplication"])
+    page.largest_factor.setValue(1)
+
+    # When
+    choose(page, "Ala", [operation_id])
+
+    # Then
+    assert page.chosen_largest_factor() == largest_factor
+
+
+@pytest.mark.parametrize(
+    ("largest_number", "largest_factor", "question_count", "profile"),
     [
         (
             12,
+            4,
             5,
-            Profile("Ala", ("add", "division"), largest_number=12, question_count=5),
+            Profile(
+                "Ala",
+                ("add", "division"),
+                largest_number=12,
+                largest_factor=4,
+                question_count=5,
+            ),
         ),
         (
             0,
             0,
+            0,
             Profile(
-                "Ala", ("add", "division"), largest_number=None, question_count=None
+                "Ala",
+                ("add", "division"),
+                largest_number=None,
+                largest_factor=None,
+                question_count=None,
             ),
         ),
     ],
 )
 def test_start_page__profile(
-    qtbot: QtBot, largest_number: int, question_count: int, profile: Profile
+    qtbot: QtBot,
+    largest_number: int,
+    largest_factor: int,
+    question_count: int,
+    profile: Profile,
 ) -> None:
     """The typed name and the chosen operations and limits are returned together."""
     # Given
@@ -108,6 +179,7 @@ def test_start_page__profile(
     qtbot.addWidget(page)
     choose(page, " Ala ", ["division", "add"])
     page.largest_number.setValue(largest_number)
+    page.largest_factor.setValue(largest_factor)
     page.question_count.setValue(question_count)
 
     # When / Then
@@ -117,8 +189,20 @@ def test_start_page__profile(
 @pytest.mark.parametrize(
     "profile",
     [
-        Profile("Ala", ("add", "division"), largest_number=12, question_count=5),
-        Profile("Ala", ("multiplication",), largest_number=None, question_count=None),
+        Profile(
+            "Ala",
+            ("add", "division"),
+            largest_number=12,
+            largest_factor=4,
+            question_count=5,
+        ),
+        Profile(
+            "Ala",
+            ("multiplication",),
+            largest_number=None,
+            largest_factor=None,
+            question_count=None,
+        ),
     ],
 )
 def test_start_page__shows_profile(qtbot: QtBot, profile: Profile) -> None:

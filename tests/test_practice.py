@@ -26,11 +26,17 @@ def test_scoreboard() -> None:
 def test_drill() -> None:
     """A drill starts with the operations whose ids it is given and no answers."""
     # When
-    drill = Drill(["division", "add"], largest_number=12, question_count=5)
+    drill = Drill(
+        ["division", "add"], largest_number=12, largest_factor=4, question_count=5
+    )
 
     # Then
     assert drill.operations == [DIVIDE, ADD]
-    assert (drill.largest_number, drill.question_count) == (12, 5)
+    assert (drill.largest_number, drill.largest_factor, drill.question_count) == (
+        12,
+        4,
+        5,
+    )
     assert drill.scoreboard.scores == {}
 
 
@@ -76,6 +82,35 @@ def test_drill__smallest_largest_number() -> None:
     assert drill.largest_number == 1
 
 
+@pytest.mark.parametrize(
+    ("operation_ids", "largest_factor", "message"),
+    [
+        (
+            ["add", "square"],
+            3,
+            r"largest_factor 3 limits none of the operation ids \['add', 'square'\]",
+        ),
+        (
+            ["multiplication", "add"],
+            0,
+            r"largest_factor 0 is too small for operation ids \['multiplication'\]\. "
+            "Give 1",
+        ),
+        (
+            ["division", "division_with_remainder"],
+            1,
+            r"too small for operation ids \['division_with_remainder'\]\. Give 2",
+        ),
+    ],
+)
+def test_drill__rejects_largest_factor(
+    operation_ids: list[str], largest_factor: int, message: str
+) -> None:
+    """A largest factor no operation uses, or one too small, fails."""
+    with pytest.raises(ValueError, match=message):
+        Drill(operation_ids, largest_factor=largest_factor)
+
+
 @pytest.mark.parametrize(("question_count", "asked"), [(2, 2), (None, 50)])
 def test_questions(
     monkeypatch: pytest.MonkeyPatch, question_count: int | None, asked: int
@@ -119,6 +154,23 @@ def test_questions__largest_number(
 
     # Then
     assert [asked_upper_bounds[0], asked_upper_bounds[2]] == upper_bounds
+
+
+def test_questions__largest_factor() -> None:
+    """Questions keep their factors within ``largest_factor``."""
+    # Given
+    drill = Drill(
+        ["multiplication"], largest_number=30, largest_factor=10, question_count=100
+    )
+
+    # When
+    questions = list(drill.questions())
+
+    # Then
+    for question in questions:
+        first, second = (int(factor) for factor in question.expression.split("x"))
+        assert first <= 10 and second <= 10
+        assert question.answer <= 30
 
 
 @pytest.mark.parametrize(

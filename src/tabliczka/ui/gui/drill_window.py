@@ -53,6 +53,7 @@ class DrillWindow(QMainWindow):
         drill = Drill(
             profile.operation_ids,
             largest_number=profile.largest_number,
+            largest_factor=profile.largest_factor,
             question_count=profile.question_count,
         )
         page = QuestionPage(profile.name, drill)

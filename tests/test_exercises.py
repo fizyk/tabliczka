@@ -108,6 +108,28 @@ def test_generate__smallest_largest_number(
     assert question.answer >= 1
 
 
+@pytest.mark.parametrize(
+    ("operation", "smallest_largest_factor"),
+    [
+        (ADD, None),
+        (SUBTRACT, None),
+        (MULTIPLY, 1),
+        (DIVIDE, 1),
+        (DIVIDE_WITH_REMAINDER, 2),
+        (SQUARE, None),
+        (CUBE, None),
+    ],
+)
+def test_smallest_largest_factor(
+    operation: Operation, smallest_largest_factor: int | None
+) -> None:
+    """Multiplication and division take a largest factor of 1, with remainder of 2.
+
+    Operations without factors have none.
+    """
+    assert operation.smallest_largest_factor == smallest_largest_factor
+
+
 def numbers_in(expression: str) -> list[int]:
     """Return the numbers a question's expression asks about."""
     return [int(number) for number in re.findall(r"\d+", expression)]
@@ -153,6 +175,52 @@ def test_generate__product_within_largest_number(
             product = first
         assert all(factor >= 1 for factor in factors)
         assert product == factors[0] * factors[1] <= largest_number
+
+
+@pytest.mark.parametrize("operation", [MULTIPLY, DIVIDE])
+@pytest.mark.parametrize(("largest_number", "largest_factor"), [(30, 10), (100, 1)])
+def test_generate__factors_within_largest_factor(
+    operation: Operation, largest_number: int, largest_factor: int
+) -> None:
+    """Multiplication keeps both factors, and division the divisor and quotient, within.
+
+    The product, or the dividend, stays within ``largest_number``.
+    """
+    for _ in range(100):
+        # When
+        question = operation.generate(largest_number, largest_factor=largest_factor)
+
+        # Then
+        first, second = numbers_in(question.expression)
+        if operation is MULTIPLY:
+            factors = [first, second]
+            product = question.answer
+        else:
+            factors = [second, question.answer]
+            product = first
+        assert all(1 <= factor <= largest_factor for factor in factors)
+        assert product <= largest_number
+
+
+@pytest.mark.parametrize(("largest_number", "largest_factor"), [(30, 4), (3, 2)])
+def test_generate__divisor_and_quotient_within_largest_factor(
+    largest_number: int, largest_factor: int
+) -> None:
+    """Division with remainder keeps the divisor and quotient within the largest factor.
+
+    The dividend stays within ``largest_number``.
+    """
+    for _ in range(100):
+        # When
+        question = DIVIDE_WITH_REMAINDER.generate(
+            largest_number, largest_factor=largest_factor
+        )
+
+        # Then
+        dividend, divisor = numbers_in(question.expression)
+        assert 2 <= divisor <= largest_factor
+        assert 1 <= question.answer <= largest_factor
+        assert dividend <= largest_number
 
 
 @pytest.mark.parametrize("largest_number", [3, 30])
@@ -208,6 +276,20 @@ def test_factor_pairs() -> None:
 def test_factor_pairs__smallest_first_factor() -> None:
     """No pair starts below the smallest first factor."""
     assert factor_pairs(4, smallest_first_factor=2) == [(2, 1), (2, 2), (3, 1), (4, 1)]
+
+
+@pytest.mark.parametrize(
+    ("smallest_first_factor", "pairs"),
+    [(1, [(1, 1), (1, 2), (2, 1), (2, 2)]), (2, [(2, 1), (2, 2)])],
+)
+def test_factor_pairs__largest_factor(
+    smallest_first_factor: int, pairs: list[tuple[int, int]]
+) -> None:
+    """No factor goes above the largest factor, even with room in the product."""
+    assert (
+        factor_pairs(6, largest_factor=2, smallest_first_factor=smallest_first_factor)
+        == pairs
+    )
 
 
 @pytest.mark.parametrize(

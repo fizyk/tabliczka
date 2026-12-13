@@ -43,11 +43,14 @@ Views stay in `ui/`; a domain package holds no view code.
   protocol, kept as singletons in `OPERATIONS_BY_ID`. Each builds a `Question` whose
   largest number, the sum, minuend, product, dividend or power, is at most
   `largest_number`, and has its own `default_largest_number` and
-  the smallest `largest_number` it accepts, `smallest_largest_number`. It holds no
+  the smallest `largest_number` it accepts, `smallest_largest_number`. Multiplication
+  and both divisions also keep their factors, divisor and quotient at most an optional
+  `largest_factor`, at least their `smallest_largest_factor`; the other operations'
+  `smallest_largest_factor` is `None`. It holds no
   Polish text: a question carries only its `expression`, such as `2+4`, its `answer`
   and, for division with remainder only, its `remainder`.
   `get_operations(operation_ids)`, exported from the package, looks them up.
-- `practice` - `Drill(operation_ids, largest_number=, question_count=)` in `drill.py`
+- `practice` - `Drill(operation_ids, largest_number=, largest_factor=, question_count=)` in `drill.py`
   holds the operations, limits and `Scoreboard`; `drill.questions()` yields its
   questions, `drill.check_answer(question, given_answer)` scores each and
   `drill.summary()` returns the `Summary` of scores, through the stateless functions
@@ -55,7 +58,7 @@ Views stay in `ui/`; a domain package holds no view code.
   decides which operations run.
 - `profiles` - `load_profile()` and `save_profile(profile)`, exported from the
   package, keep one `Profile` per user account: the learner's name, operation ids,
-  `largest_number` and `question_count`. `load_profile()` returns an empty profile,
+  `largest_number`, `largest_factor` and `question_count`. `load_profile()` returns an empty profile,
   with no name and no operations, when none is saved. `service.py` finds the file in
   the account's app data folder with `platformdirs` and rejects one it cannot read
   back; `ProfileRepository` in `repository.py` reads and writes it as JSON.
@@ -68,7 +71,7 @@ Views stay in `ui/`; a domain package holds no view code.
   `OPERATION_HEADINGS_BY_ID`, the greeting, the question, the feedback and the
   summary lines.
 - `ui/cli.py` - the group takes `--imie` and asks for a missing name or drill; each
-  subcommand only picks the operation ids and passes `--max` and `--pytania` on.
+  subcommand only picks the operation ids and passes `--max`, `--pytania` and, where it has factors, `--max-czynnik` on.
   `run_drill` owns the terminal: the prompt loop, the stop word, the feedback and
   the printed summary, all through the `practice` API. Its own Polish copy, the
   commands, options and prompts, lives here.
