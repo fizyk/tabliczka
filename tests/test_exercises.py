@@ -211,12 +211,12 @@ def test_factor_pairs__smallest_first_factor() -> None:
 
 
 @pytest.mark.parametrize(
-    ("largest_power", "exponent", "base"),
+    ("largest_number", "exponent", "base"),
     [(1, 2, 1), (99, 2, 9), (100, 2, 10), (124, 3, 4), (125, 3, 5)],
 )
-def test_largest_base(largest_power: int, exponent: int, base: int) -> None:
-    """The base is the largest whose power stays within ``largest_power``."""
-    assert largest_base(largest_power, exponent=exponent) == base
+def test_largest_base(largest_number: int, exponent: int, base: int) -> None:
+    """The base is the largest whose power stays within ``largest_number``."""
+    assert largest_base(largest_number, exponent=exponent) == base
 
 
 def test_get_operations() -> None:

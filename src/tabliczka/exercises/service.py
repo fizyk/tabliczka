@@ -36,23 +36,23 @@ class Subtract:
 
 
 def factor_pairs(
-    largest_product: int, smallest_first_factor: int = 1
+    largest_number: int, smallest_first_factor: int = 1
 ) -> list[tuple[int, int]]:
-    """Return each ordered pair of factors whose product is at most ``largest_product``.
+    """Return each ordered pair of factors whose product is at most ``largest_number``.
 
     The first factor is at least ``smallest_first_factor``, the second at least 1.
     """
     return [
         (first, second)
-        for first in range(smallest_first_factor, largest_product + 1)
-        for second in range(1, largest_product // first + 1)
+        for first in range(smallest_first_factor, largest_number + 1)
+        for second in range(1, largest_number // first + 1)
     ]
 
 
-def largest_base(largest_power: int, exponent: int) -> int:
-    """Return the largest base whose power ``exponent`` is at most ``largest_power``."""
+def largest_base(largest_number: int, exponent: int) -> int:
+    """Return the largest base whose ``exponent`` power is within ``largest_number``."""
     base = 1
-    while (base + 1) ** exponent <= largest_power:
+    while (base + 1) ** exponent <= largest_number:
         base += 1
     return base
 
@@ -94,7 +94,7 @@ class DivideWithRemainder:
     def generate(self, largest_number: int) -> Question:
         """Return a division question whose remainder is at least 1.
 
-        Each divisor and quotient is equally likely, as in division without one.
+        Each divisor and quotient is equally likely.
         """
         divisor, quotient = choice(
             factor_pairs(largest_number - 1, smallest_first_factor=2)
