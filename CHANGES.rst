@@ -3,6 +3,22 @@ CHANGELOG
 
 .. towncrier release notes start
 
+tabliczka 0.9.0 (2026-12-13)
+============================
+
+Features
+--------
+
+- The largest number now limits the biggest number in each question: the product in
+  multiplication, so 30 no longer asks ``12x25``, the dividend in division, and the
+  square or the cube. Without a chosen largest number, these questions go up to 100,
+  and cubes up to 125. (`#60 <https://github.com/fizyk/tabliczka/issues/60>`__)
+- The largest factor, set next to the largest number in the window or with
+  ``--max-czynnik`` on the command line, keeps both factors in multiplication within
+  it, and the divisor and the answer in division, so a largest number of 30 with a
+  largest factor of 10 no longer asks ``2x15``. (`#62 <https://github.com/fizyk/tabliczka/issues/62>`__)
+
+
 tabliczka 0.8.0 (2026-12-12)
 ============================
 
