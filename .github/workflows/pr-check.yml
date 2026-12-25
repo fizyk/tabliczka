@@ -6,8 +6,13 @@ on:
 
 permissions: {}
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   pr-check:
+    name: Run tests on the pull request
     uses: fizyk/actions-reuse/.github/workflows/shared-pr-check.yml@fda7c6236777ced9c8947ab7243959ee6aa185e9 # v5.10.3
     with:
       dependency-manager: uv
