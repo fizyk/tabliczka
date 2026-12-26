@@ -1,4 +1,4 @@
-"""Polish copy shared by the command line and the window."""
+"""Polish copy the window shows: headings, greeting, question and feedback."""
 
 from tabliczka.exercises.models import Question
 from tabliczka.practice.models import Score
