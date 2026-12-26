@@ -8,6 +8,11 @@ on:
 
 permissions: {}
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   pre-commit:
+    name: Run pre-commit
     uses: fizyk/actions-reuse/.github/workflows/shared-pre-commit.yml@fda7c6236777ced9c8947ab7243959ee6aa185e9 # v5.10.3

@@ -1,0 +1,1 @@
+Run the zizmor pre-commit hook with the pedantic persona, and give every workflow job a name and every workflow a concurrency limit.

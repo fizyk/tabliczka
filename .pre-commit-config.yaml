@@ -50,7 +50,7 @@ repos:
     rev: v1.31.1
     hooks:
       - id: zizmor
-        args: [--no-progress, --fix]
+        args: [--no-progress, --persona=pedantic, --fix]
 
   - repo: https://github.com/astral-sh/ty-pre-commit
     rev: v0.0.95

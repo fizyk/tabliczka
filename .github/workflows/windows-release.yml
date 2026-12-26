@@ -6,8 +6,13 @@ on:
 
 permissions: {}
 
+concurrency:
+  group: windows-release
+  cancel-in-progress: false
+
 jobs:
   build:
+    name: Build the Windows program
     runs-on: windows-latest
     permissions:
       contents: read  # checkout only; the build never sees a token that can write
@@ -50,6 +55,7 @@ jobs:
           if-no-files-found: error
 
   publish:
+    name: Publish the release
     needs: build
     runs-on: ubuntu-latest
     permissions:

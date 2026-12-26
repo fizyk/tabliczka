@@ -5,11 +5,15 @@ on:
     - cron: '32 7 * * *'
   workflow_dispatch: {}
 
+permissions: {}
+
 concurrency:
   group: release-schedule
+  cancel-in-progress: false
 
 jobs:
   schedule:
+    name: Schedule the release
     permissions:
       contents: read
     uses: fizyk/actions-reuse/.github/workflows/shared-release-schedule.yml@fda7c6236777ced9c8947ab7243959ee6aa185e9 # v5.10.3
