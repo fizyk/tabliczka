@@ -1,1 +1,0 @@
-The question page has an "Odpowiedz" button, so a child no longer needs to press Enter to answer.

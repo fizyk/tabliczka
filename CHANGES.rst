@@ -3,6 +3,29 @@ CHANGELOG
 
 .. towncrier release notes start
 
+tabliczka 0.10.0 (2026-12-27)
+=============================
+
+Breaking changes
+----------------
+
+- The program now has only the window. The text command line, started with
+  ``tabliczka --imie ...`` or ``main.py``, is gone; choose the name and the drill on
+  the start page instead. ``uv run tabliczka`` still works and opens the window. (`#64 <https://github.com/fizyk/tabliczka/issues/64>`__)
+
+
+Features
+--------
+
+- The question page has an "Odpowiedz" button, so a child no longer needs to press Enter to answer. (`#53 <https://github.com/fizyk/tabliczka/issues/53>`__)
+
+
+Miscellaneous
+-------------
+
+- `#16 <https://github.com/fizyk/tabliczka/issues/16>`__
+
+
 tabliczka 0.9.0 (2026-12-13)
 ============================
 

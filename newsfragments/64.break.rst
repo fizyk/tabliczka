@@ -1,3 +1,0 @@
-The program now has only the window. The text command line, started with
-``tabliczka --imie ...`` or ``main.py``, is gone; choose the name and the drill on
-the start page instead. ``uv run tabliczka`` still works and opens the window.
