@@ -74,6 +74,7 @@ Polish terms are what the learner sees; identifiers are English.
 |---|---|---|---|
 | start page (Zaczynamy) | The first page of the window, asking for the learner name and the drill: the operations, the largest number, the largest factor and the number of questions, showing the loaded profile. | `StartPage`; `start_button`, with its text in `START_BUTTON_TEXT` | `src/tabliczka/ui/gui/pages/start.py`, `StartPage` |
 | question page | The page that asks a drill's questions one at a time. | `QuestionPage` | `src/tabliczka/ui/gui/pages/question.py`, `QuestionPage` |
+| answer button (Odpowiedz) | The button that scores the typed answer, as pressing Enter does. | `answer_button`, with its text in `ANSWER_BUTTON_TEXT` | `src/tabliczka/ui/gui/pages/question.py`, `QuestionPage` |
 | stop button (Koniec) | The button that ends a drill in the window and shows the summary. | `stop_button`, with its text in `STOP_BUTTON_TEXT` | `src/tabliczka/ui/gui/pages/question.py`, `QuestionPage` |
 | feedback (Dobrze, Niestety, źle) | What the learner is told after each answer: right, or wrong with the correct answer. | `CORRECT_FEEDBACK`, `wrong_feedback`, with the correct answer as said aloud in `answer_text`; coloured by `feedback_html` | `src/tabliczka/ui/text.py` |
 | error message (Coś poszło nie tak) | The message the window shows for an unexpected error, with its traceback in the details. | `ERROR_MESSAGE`; shown by `show_error` | `src/tabliczka/ui/gui/text.py`, `ERROR_MESSAGE` |
