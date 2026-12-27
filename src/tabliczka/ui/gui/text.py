@@ -15,6 +15,7 @@ DEFAULT_LARGEST_NUMBER_TEXT = "jak zwykle"
 NO_LARGEST_FACTOR_TEXT = "bez limitu"
 NO_QUESTION_COUNT_TEXT = "bez limitu"
 START_BUTTON_TEXT = "Zaczynamy!"
+ANSWER_BUTTON_TEXT = "Odpowiedz"
 STOP_BUTTON_TEXT = "Koniec"
 
 NEW_VERSION_TEXT = "Jest już nowa wersja programu: {version}."

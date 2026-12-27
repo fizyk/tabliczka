@@ -129,3 +129,70 @@ def test_question_page__waits_for_remainder(
     with qtbot.assertNotEmitted(page.answered):
         qtbot.keyClick(page.given_answer, Qt.Key.Key_Return)
     assert page.drill.summary().total == Score()
+
+
+def test_question_page__answer_button(qtbot: QtBot, addition_only: None) -> None:
+    """The answer button scores the typed answer and asks the next question."""
+    # Given
+    page = QuestionPage("Ala", Drill(["add"]))
+    qtbot.addWidget(page)
+    question = page.question
+    qtbot.keyClicks(page.given_answer, "2")
+
+    # When
+    with qtbot.waitSignal(page.answered) as answered:
+        qtbot.mouseClick(page.answer_button, Qt.MouseButton.LeftButton)
+
+    # Then
+    assert answered.args == [question, True]
+    assert page.given_answer.text() == ""
+    assert page.question is not question
+
+
+def test_question_page__answer_button_ignores_empty_field(
+    qtbot: QtBot, addition_only: None
+) -> None:
+    """The answer button does nothing and focuses the field until it is filled."""
+    # Given
+    page = QuestionPage("Ala", Drill(["add"]))
+    qtbot.addWidget(page)
+    page.stop_button.setFocus()
+
+    # When / Then
+    with qtbot.assertNotEmitted(page.answered):
+        qtbot.mouseClick(page.answer_button, Qt.MouseButton.LeftButton)
+    assert page.focusWidget() is page.given_answer
+    assert page.drill.summary().total == Score()
+
+
+def test_question_page__answer_button_waits_for_remainder(
+    qtbot: QtBot, division_with_remainder_only: None
+) -> None:
+    """The answer button after the quotient alone focuses the remainder field."""
+    # Given
+    page = QuestionPage("Ala", Drill(["division_with_remainder"]))
+    qtbot.addWidget(page)
+    page.given_answer.setText("1")
+
+    # When / Then
+    with qtbot.assertNotEmitted(page.answered):
+        qtbot.mouseClick(page.answer_button, Qt.MouseButton.LeftButton)
+    assert page.focusWidget() is page.given_remainder
+    assert page.drill.summary().total == Score()
+
+
+def test_question_page__answer_button_finishes(
+    qtbot: QtBot, addition_only: None
+) -> None:
+    """The answer button on the last question reports it, then finishes."""
+    # Given
+    page = QuestionPage("Ala", Drill(["add"], question_count=1))
+    qtbot.addWidget(page)
+    qtbot.keyClicks(page.given_answer, "2")
+
+    # When / Then
+    with (
+        qtbot.waitSignal(page.answered),
+        qtbot.waitSignal(page.finished),
+    ):
+        qtbot.mouseClick(page.answer_button, Qt.MouseButton.LeftButton)
