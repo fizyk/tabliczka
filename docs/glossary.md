@@ -6,7 +6,7 @@ Polish terms are what the learner sees; identifiers are English.
 
 | Term | Definition | Canonical identifier | Where defined |
 |---|---|---|---|
-| drill (ćwiczenie) | A run of randomly chosen questions that lasts until the learner types the stop word, presses Ctrl+C or the stop button, or has answered the number of questions. | `Drill` | `src/tabliczka/practice/drill.py`, `Drill` |
+| drill (ćwiczenie) | A run of randomly chosen questions that lasts until the learner presses the stop button or has answered the number of questions. | `Drill` | `src/tabliczka/practice/drill.py`, `Drill` |
 | operation | An arithmetic skill a drill can ask questions about. | `Operation` | `src/tabliczka/exercises/models/operation.py`, `Operation` |
 | operation id | The fixed name that identifies an operation in the scores. | `id`; values `add`, `subtract`, `multiplication`, `division`, `division_with_remainder`, `square`, `cube` | `src/tabliczka/exercises/models/operation.py`, `Operation.id` |
 | addition (Dodawanie) | The operation that asks for the sum of two operands, the sum at most the largest number. | `ADD`, class `Add` | `src/tabliczka/exercises/service.py`, `Add` |
@@ -29,26 +29,24 @@ Polish terms are what the learner sees; identifiers are English.
 | expression | The arithmetic a question asks about, such as `2+4`. | `expression` | `src/tabliczka/exercises/models/question.py`, `Question.expression` |
 | prompt (Ile to) | The text of a question as shown to the learner: the operation's heading and the expression. | `question_text` | `src/tabliczka/ui/text.py`, `question_text` |
 | answer (expected answer) | The correct result of a question; in division with remainder, the quotient. | `answer` | `src/tabliczka/exercises/models/question.py`, `Question.answer` |
-| remainder (reszty, Ile reszty?) | What a division with remainder leaves over, asked for after the quotient; questions answered with one number have none. | `Question.remainder`; `REMAINDER_WORD` in the copy and the window, `REMAINDER_PROMPT` on the command line | `src/tabliczka/exercises/models/question.py`, `Question.remainder` |
-| learner answer | What the learner types in reply to a question: a whole number or the stop word. | `LearnerAnswer` | `src/tabliczka/ui/cli.py`, `LearnerAnswer` |
-| stop word (koniec) | The word that ends a drill when typed instead of an answer. | `STOP_WORD` | `src/tabliczka/ui/cli.py`, `STOP_WORD` |
-| largest number (max, Największa liczba) | The highest value of the largest number in a question: the sum for addition, the minuend for subtraction, the product for multiplication, the dividend for division and division with remainder, the square or the cube for squares and cubes. | `largest_number`; `--max` on the command line; `LARGEST_NUMBER_LABEL` in the window | `src/tabliczka/exercises/models/operation.py`, `Operation.generate` |
+| remainder (reszty, Ile reszty?) | What a division with remainder leaves over, asked for after the quotient; questions answered with one number have none. | `Question.remainder`; `REMAINDER_WORD` in the copy and the window | `src/tabliczka/exercises/models/question.py`, `Question.remainder` |
+| largest number (max, Największa liczba) | The highest value of the largest number in a question: the sum for addition, the minuend for subtraction, the product for multiplication, the dividend for division and division with remainder, the square or the cube for squares and cubes. | `largest_number`; `LARGEST_NUMBER_LABEL` in the window | `src/tabliczka/exercises/models/operation.py`, `Operation.generate` |
 | default largest number (jak zwykle) | The largest number an operation uses when the drill does not choose one: 20 for addition and subtraction, 125 for cubes, 100 for the others. | `default_largest_number`; shown as `DEFAULT_LARGEST_NUMBER_TEXT` in the window | `src/tabliczka/exercises/models/operation.py`, `Operation.default_largest_number` |
 | smallest largest number | The lowest largest number an operation can ask questions with: 2 for addition and subtraction, 3 for division with remainder, 1 for the others. | `smallest_largest_number` | `src/tabliczka/exercises/models/operation.py`, `Operation.smallest_largest_number` |
-| largest factor (max-czynnik, Największy czynnik, bez limitu) | The highest factor a drill allows: both factors in multiplication, the divisor and the quotient in division and division with remainder. Without it only the largest number limits them. | `largest_factor`; `--max-czynnik` on the command line; `LARGEST_FACTOR_LABEL`, `LARGEST_FACTOR_TOOLTIP` and `NO_LARGEST_FACTOR_TEXT` in the window | `src/tabliczka/exercises/models/operation.py`, `Operation.generate` |
+| largest factor (max-czynnik, Największy czynnik, bez limitu) | The highest factor a drill allows: both factors in multiplication, the divisor and the quotient in division and division with remainder. Without it only the largest number limits them. | `largest_factor`; `LARGEST_FACTOR_LABEL`, `LARGEST_FACTOR_TOOLTIP` and `NO_LARGEST_FACTOR_TEXT` in the window | `src/tabliczka/exercises/models/operation.py`, `Operation.generate` |
 | smallest largest factor | The lowest largest factor an operation can ask questions with: 1 for multiplication and division, 2 for division with remainder, and none for an operation without factors. | `smallest_largest_factor` | `src/tabliczka/exercises/models/operation.py`, `Operation.smallest_largest_factor` |
-| number of questions (pytania, Liczba pytań) | How many questions a drill asks before the summary; without it the drill lasts until the learner stops. | `question_count`; `--pytania` on the command line; `QUESTION_COUNT_LABEL` in the window | `src/tabliczka/practice/drill.py`, `Drill.question_count` |
+| number of questions (pytania, Liczba pytań) | How many questions a drill asks before the summary; without it the drill lasts until the learner stops. | `question_count`; `QUESTION_COUNT_LABEL` in the window | `src/tabliczka/practice/drill.py`, `Drill.question_count` |
 
 ## Scoring
 
 | Term | Definition | Canonical identifier | Where defined |
 |---|---|---|---|
-| scoreboard | The record of a drill's results, printed when the drill ends. | `Scoreboard` | `src/tabliczka/practice/models/scoreboard.py`, `Scoreboard` |
+| scoreboard | The record of a drill's results, shown when the drill ends. | `Scoreboard` | `src/tabliczka/practice/models/scoreboard.py`, `Scoreboard` |
 | score | The counts of correct and wrong answers, for one operation or for a whole drill. | `Score` | `src/tabliczka/practice/models/score.py`, `Score` |
 | correct count (dobrze) | The number of questions answered correctly. | `correct` | `src/tabliczka/practice/models/score.py`, `Score.correct` |
 | wrong count (źle) | The number of questions answered wrongly. | `wrong` | `src/tabliczka/practice/models/score.py`, `Score.wrong` |
 | total | The correct and wrong counts summed over all operations in a drill. | `total` | `src/tabliczka/practice/models/summary.py`, `Summary.total` |
-| summary (Twój wynik to) | The drill's total and each operation's score, shown when a drill ends. | `Summary`; shown by `print_summary` and `summary_html` | `src/tabliczka/practice/models/summary.py`, `Summary` |
+| summary (Twój wynik to) | The drill's total and each operation's score, shown when a drill ends. | `Summary`; shown by `summary_html` | `src/tabliczka/practice/models/summary.py`, `Summary` |
 | heading | The Polish name of an operation, opening its prompts and its section in the summary. | values of `OPERATION_HEADINGS_BY_ID` | `src/tabliczka/ui/text.py`, `OPERATION_HEADINGS_BY_ID` |
 
 ## Profile
@@ -57,6 +55,7 @@ Polish terms are what the learner sees; identifiers are English.
 |---|---|---|---|
 | profile | The learner name and the drill: the operations, the largest number, the largest factor and the number of questions, as chosen on the start page and saved for each user account at each start. | `Profile`; returned by `StartPage.profile`, shown by `StartPage` | `src/tabliczka/profiles/models/profile.py`, `Profile` |
 | empty profile | The profile of a user account with none saved: no learner name, no operations, each operation's default largest number, no largest factor and no limit on the number of questions. | `Profile` | `src/tabliczka/profiles/repository.py`, `ProfileRepository.read` |
+| learner name (imię ucznia) | The name the program greets the learner by. | `name`, `Profile.name` | `src/tabliczka/profiles/models/profile.py`, `Profile.name` |
 | profile file | The JSON file in the user account's app data folder that keeps the profile. | `profile_path`; file name `PROFILE_FILE_NAME` | `src/tabliczka/profiles/service.py`, `profile_path` |
 
 ## Releases
@@ -69,23 +68,13 @@ Polish terms are what the learner sees; identifiers are English.
 | newer release | A release whose version is later than the running program's. | `is_newer` | `src/tabliczka/releases/service.py`, `is_newer` |
 | new version check | The request the packaged program sends to GitHub at start, in the background, for the latest release. | `NewVersionCheck` | `src/tabliczka/ui/gui/new_version_check.py`, `NewVersionCheck` |
 
-## Command line
-
-| Term | Definition | Canonical identifier | Where defined |
-|---|---|---|---|
-| learner name (imię ucznia) | The name the program greets the learner by. | `name`, `Profile.name`; `--imie` on the command line | `src/tabliczka/ui/cli.py`, `main` |
-| addition drill (dodawanie) | The command that drills addition and subtraction. | `dodawanie` | `src/tabliczka/ui/cli.py`, `dodawanie` |
-| multiplication drill (mnozenie) | The command that drills multiplication and division. | `mnozenie` | `src/tabliczka/ui/cli.py`, `mnozenie` |
-| operation name (działanie) | The Polish name that chooses one operation with `--dzialanie`. | keys of `OPERATION_IDS_BY_NAME`; values `dodawanie`, `odejmowanie`, `mnozenie`, `dzielenie`, `dzielenie-z-reszta`, `kwadraty`, `szesciany` | `src/tabliczka/ui/cli.py`, `OPERATION_IDS_BY_NAME` |
-| chosen drill (cwiczenie) | The command that drills the operations chosen with `--dzialanie`, all of them when none is chosen. | `cwiczenie`; `--dzialanie` | `src/tabliczka/ui/cli.py`, `cwiczenie` |
-
 ## Window
 
 | Term | Definition | Canonical identifier | Where defined |
 |---|---|---|---|
 | start page (Zaczynamy) | The first page of the window, asking for the learner name and the drill: the operations, the largest number, the largest factor and the number of questions, showing the loaded profile. | `StartPage`; `start_button`, with its text in `START_BUTTON_TEXT` | `src/tabliczka/ui/gui/pages/start.py`, `StartPage` |
 | question page | The page that asks a drill's questions one at a time. | `QuestionPage` | `src/tabliczka/ui/gui/pages/question.py`, `QuestionPage` |
-| stop button (Koniec) | The button that ends a drill in the window and shows the summary, as the stop word does on the command line. | `stop_button`, with its text in `STOP_BUTTON_TEXT` | `src/tabliczka/ui/gui/pages/question.py`, `QuestionPage` |
+| stop button (Koniec) | The button that ends a drill in the window and shows the summary. | `stop_button`, with its text in `STOP_BUTTON_TEXT` | `src/tabliczka/ui/gui/pages/question.py`, `QuestionPage` |
 | feedback (Dobrze, Niestety, źle) | What the learner is told after each answer: right, or wrong with the correct answer. | `CORRECT_FEEDBACK`, `wrong_feedback`, with the correct answer as said aloud in `answer_text`; coloured by `feedback_html` | `src/tabliczka/ui/text.py` |
 | error message (Coś poszło nie tak) | The message the window shows for an unexpected error, with its traceback in the details. | `ERROR_MESSAGE`; shown by `show_error` | `src/tabliczka/ui/gui/text.py`, `ERROR_MESSAGE` |
 | new version notice (Jest już nowa wersja programu) | The line above the pages naming a newer release and linking to its page. | `DrillWindow.new_version_notice`; text in `NEW_VERSION_TEXT`, `NEW_VERSION_LINK_TEXT` | `src/tabliczka/ui/gui/drill_window.py`, `DrillWindow.show_new_version` |
@@ -97,14 +86,10 @@ Polish terms are what the learner sees; identifiers are English.
   `DivideWithRemainder`) and nouns for the powers (`Square`, `Cube`), but operation
   ids mix verbs and nouns (`add`, `subtract`, `multiplication`, `division`,
   `division_with_remainder`, `square`, `cube`).
-- **Learner name.** The command line option is `--imie`; the code holds it as `name`.
-- **Multiplication drill.** The command is `mnozenie` (no Polish letters); the copy
-  says `Mnożenie`.
 - **App data folder.** The domain term and the test fixture say app data folder;
   `user_config_dir` is the library call that finds it.
-- **Learner answer.** The type that reads it is `LearnerAnswer`; the values are
-  `given_answer` and `given_remainder` in `run_drill`, `Drill.check_answer` and
-  `QuestionPage`.
+- **Learner answer.** The values are `given_answer` and `given_remainder` in
+  `Drill.check_answer` and `QuestionPage`.
 - **Newer release.** `releases/` and the docstrings say newer release (`is_newer`);
   the window's identifiers say new version (`NewVersionCheck`, `new_version_notice`,
   `NEW_VERSION_TEXT`), matching the copy, "nowa wersja programu".
@@ -115,7 +100,5 @@ Polish terms are what the learner sees; identifiers are English.
   `factor_pairs` it also covers a division's divisor and quotient.
 - **`score`.** `Scoreboard.score` returns one operation's `Score`; the drill as a
   whole has `Summary.total`, also a `Score`.
-- **ćwiczenie.** The copy uses it for any drill; the `cwiczenie` command is the
-  chosen drill only.
 - **`correct`.** The local `correct` in `check_answer` says whether one answer was
   right; `Score.correct` is the number of right answers.

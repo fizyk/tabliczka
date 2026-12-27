@@ -9,9 +9,8 @@ Python 3.15 is pinned in `mise.toml`; dependencies are managed with `uv`.
 ```sh
 uv run pytest                                # all tests
 uv run pytest tests/test_practice.py::<name> # one test
-uv run tabliczka --imie <name> dodawanie     # run the CLI
-python main.py                               # same, asking for name and drill
-uv run python -m tabliczka                   # the window
+uv run tabliczka                             # the window
+uv run python -m tabliczka                   # the same window
 prek run --all-files                         # formatters, linters, ty
 uv run --group windows pyinstaller --onefile --windowed --name tabliczka \
   src/tabliczka/__main__.py                  # the Windows program, built on Windows
@@ -27,7 +26,7 @@ with tbump; never bump the version by hand.
 
 ## Architecture
 
-A PySide6 window, and a Click CLI for running from source, that drill children on
+A PySide6 window that drills children on
 arithmetic until they stop, then show a score summary. User-facing text is Polish.
 
 Each domain subpackage has `service.py` and `models/` with one class per file. Its
@@ -54,7 +53,7 @@ Views stay in `ui/`; a domain package holds no view code.
   holds the operations, limits and `Scoreboard`; `drill.questions()` yields its
   questions, `drill.check_answer(question, given_answer)` scores each and
   `drill.summary()` returns the `Summary` of scores, through the stateless functions
-  in `service.py`. It knows nothing of the terminal and never
+  in `service.py`. It knows nothing of the window and never
   decides which operations run.
 - `profiles` - `load_profile()` and `save_profile(profile)`, exported from the
   package, keep one `Profile` per user account: the learner's name, operation ids,
@@ -67,14 +66,9 @@ Views stay in `ui/`; a domain package holds no view code.
   `page_url`, rejecting any other reply, and `is_newer(release, program_version)`
   compares the versions with `packaging`'s `Version`. It does no networking.
 - `__main__.py` - the entry point PyInstaller packages; it opens the window.
-- `ui/text.py` - the Polish copy both interfaces show: each operation's heading in
+- `ui/text.py` - the Polish copy the window shows: each operation's heading in
   `OPERATION_HEADINGS_BY_ID`, the greeting, the question, the feedback and the
   summary lines.
-- `ui/cli.py` - the group takes `--imie` and asks for a missing name or drill; each
-  subcommand only picks the operation ids and passes `--max`, `--pytania` and, where it has factors, `--max-czynnik` on.
-  `run_drill` owns the terminal: the prompt loop, the stop word, the feedback and
-  the printed summary, all through the `practice` API. Its own Polish copy, the
-  commands, options and prompts, lives here.
 - `ui/gui/` - the window, one thing per module. `pages/start.py`, `pages/question.py`
   and `pages/summary.py` hold one page each: `StartPage` returns the name and the
   drill as one `Profile` and is built from one, `QuestionPage` asks one question
@@ -91,7 +85,7 @@ Views stay in `ui/`; a domain package holds no view code.
 
 New drills (printable worksheets and others; see the GitHub issues) should pass
 different operations or arguments to `Drill`, not add new question logic; a new
-user interface writes only its own loop over `questions()` and `check_answer()`.
+view writes only its own loop over `questions()` and `check_answer()`.
 The design rationale is in `.junie/plans/modularise-tabliczka-cli.md`.
 
 Pushing a `v*` tag runs `.github/workflows/windows-release.yml`, which builds
@@ -113,18 +107,14 @@ this order:
 4. `Profile` in `profiles/models/`.
 5. `Release` in `releases/models/`.
 6. The Polish interface copy: headings, feedback and the summary in `ui/text.py`;
-   commands, options, prompts and help text in `ui/cli.py`; labels and buttons in
-   `ui/gui/text.py`.
+   labels and buttons in `ui/gui/text.py`.
 7. The window's classes in `ui/gui/` and `ui/gui/pages/`, such as `StartPage`,
    `DrillWindow` and `NewVersionCheck`.
 
 ## Published text
 
 - Interface copy, read by the child: everything in `ui/text.py` and
-  `ui/gui/text.py`; `click.echo` and `click.prompt` text in `ui/cli.py`.
-- Validation messages, read by the child: `self.fail(...)` in `LearnerAnswer`.
-- Validation messages, read by the parent: `click.BadParameter` in `ui/cli.py`.
-- Option and command help, read by the parent: `help=` in `ui/cli.py`.
+  `ui/gui/text.py`.
 - Exception messages, read by the developer: `raise` in `exercises/`,
   `practice/`, `profiles/` and `releases/`.
 - Release notes, read by the parent: `newsfragments/*.rst` except `*.misc.rst`,

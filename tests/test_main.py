@@ -1,5 +1,6 @@
 """Tests for running the package as a program."""
 
+import importlib.metadata
 import runpy
 from unittest.mock import MagicMock
 
@@ -19,3 +20,15 @@ def test_main_module(monkeypatch: pytest.MonkeyPatch) -> None:
 
     # Then
     main_mock.assert_called_once_with()
+
+
+def test_entry_point() -> None:
+    """The ``tabliczka`` command opens the window."""
+    # Given
+    entry_points = importlib.metadata.entry_points(group="gui_scripts")
+
+    # When
+    entry_point = entry_points["tabliczka"]
+
+    # Then
+    assert entry_point.load() is application.main
