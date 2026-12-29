@@ -2,17 +2,17 @@
 
 from dataclasses import dataclass
 
+from tabliczka.exercises.models import OperationLimits
+
 
 @dataclass(frozen=True)
 class Profile:
-    """The learner's name and the drill: operations, limits and questions.
+    """The learner's name and the drill: operations, their limits and questions.
 
-    ``largest_number`` is ``None`` for each operation's own largest number, and
-    ``largest_factor`` and ``question_count`` are ``None`` for no limit.
+    ``operation_limits`` holds the limits of each chosen operation by its id,
+    and ``question_count`` is ``None`` for no limit.
     """
 
     name: str
-    operation_ids: tuple[str, ...]
-    largest_number: int | None
-    largest_factor: int | None
+    operation_limits: dict[str, OperationLimits]
     question_count: int | None

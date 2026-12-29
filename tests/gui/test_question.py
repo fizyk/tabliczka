@@ -6,6 +6,7 @@ import pytest
 from PySide6.QtCore import QLocale, Qt
 from pytestqt.qtbot import QtBot
 
+from tabliczka.exercises.models import FactorOperationLimits, OperationLimits
 from tabliczka.exercises.service import DIVIDE_WITH_REMAINDER
 from tabliczka.practice import Drill
 from tabliczka.practice.models import Score
@@ -37,7 +38,7 @@ def test_question_page__answered(
 ) -> None:
     """Each scored answer is reported with its question and whether it was correct."""
     # Given
-    page = QuestionPage("Ala", Drill(["add"]))
+    page = QuestionPage("Ala", Drill({"add": OperationLimits()}))
     qtbot.addWidget(page)
     question = page.question
     qtbot.keyClicks(page.given_answer, typed)
@@ -57,7 +58,7 @@ def test_question_page__ignores(
 ) -> None:
     """Enter does nothing until a whole number is typed."""
     # Given
-    page = QuestionPage("Ala", Drill(["add"]))
+    page = QuestionPage("Ala", Drill({"add": OperationLimits()}))
     qtbot.addWidget(page)
     page.given_answer.setText(typed)
 
@@ -70,7 +71,7 @@ def test_question_page__ignores(
 def test_question_page__finished(qtbot: QtBot, addition_only: None) -> None:
     """The page finishes after the drill's last question."""
     # Given
-    page = QuestionPage("Ala", Drill(["add"], question_count=1))
+    page = QuestionPage("Ala", Drill({"add": OperationLimits()}, question_count=1))
     qtbot.addWidget(page)
     qtbot.keyClicks(page.given_answer, "2")
 
@@ -82,7 +83,7 @@ def test_question_page__finished(qtbot: QtBot, addition_only: None) -> None:
 def test_question_page__no_remainder_field(qtbot: QtBot, addition_only: None) -> None:
     """A question answered with one number shows no remainder field."""
     # When
-    page = QuestionPage("Ala", Drill(["add"]))
+    page = QuestionPage("Ala", Drill({"add": OperationLimits()}))
     qtbot.addWidget(page)
 
     # Then
@@ -100,7 +101,9 @@ def test_question_page__answered_with_remainder(
 ) -> None:
     """A division with remainder is scored once both fields hold a whole number."""
     # Given
-    page = QuestionPage("Ala", Drill(["division_with_remainder"]))
+    page = QuestionPage(
+        "Ala", Drill({"division_with_remainder": FactorOperationLimits()})
+    )
     qtbot.addWidget(page)
     question = page.question
     page.given_answer.setText("1")
@@ -121,7 +124,9 @@ def test_question_page__waits_for_remainder(
 ) -> None:
     """Enter after the quotient alone does not score the answer."""
     # Given
-    page = QuestionPage("Ala", Drill(["division_with_remainder"]))
+    page = QuestionPage(
+        "Ala", Drill({"division_with_remainder": FactorOperationLimits()})
+    )
     qtbot.addWidget(page)
     page.given_answer.setText("1")
 
@@ -134,7 +139,7 @@ def test_question_page__waits_for_remainder(
 def test_question_page__answer_button(qtbot: QtBot, addition_only: None) -> None:
     """The answer button scores the typed answer and asks the next question."""
     # Given
-    page = QuestionPage("Ala", Drill(["add"]))
+    page = QuestionPage("Ala", Drill({"add": OperationLimits()}))
     qtbot.addWidget(page)
     question = page.question
     qtbot.keyClicks(page.given_answer, "2")
@@ -154,7 +159,7 @@ def test_question_page__answer_button_ignores_empty_field(
 ) -> None:
     """The answer button does nothing and focuses the field until it is filled."""
     # Given
-    page = QuestionPage("Ala", Drill(["add"]))
+    page = QuestionPage("Ala", Drill({"add": OperationLimits()}))
     qtbot.addWidget(page)
     page.stop_button.setFocus()
 
@@ -170,7 +175,9 @@ def test_question_page__answer_button_waits_for_remainder(
 ) -> None:
     """The answer button after the quotient alone focuses the remainder field."""
     # Given
-    page = QuestionPage("Ala", Drill(["division_with_remainder"]))
+    page = QuestionPage(
+        "Ala", Drill({"division_with_remainder": FactorOperationLimits()})
+    )
     qtbot.addWidget(page)
     page.given_answer.setText("1")
 
@@ -186,7 +193,7 @@ def test_question_page__answer_button_finishes(
 ) -> None:
     """The answer button on the last question reports it, then finishes."""
     # Given
-    page = QuestionPage("Ala", Drill(["add"], question_count=1))
+    page = QuestionPage("Ala", Drill({"add": OperationLimits()}, question_count=1))
     qtbot.addWidget(page)
     qtbot.keyClicks(page.given_answer, "2")
 

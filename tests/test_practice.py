@@ -2,8 +2,12 @@
 
 import pytest
 
-from tabliczka.exercises.models import Question
-from tabliczka.exercises.service import ADD, DIVIDE, SQUARE
+from tabliczka.exercises.models import (
+    FactorOperationLimits,
+    OperationLimits,
+    Question,
+)
+from tabliczka.exercises.service import ADD, DIVIDE, MULTIPLY, SQUARE
 from tabliczka.practice import Drill
 from tabliczka.practice.models import Score, Scoreboard, Summary
 
@@ -24,91 +28,74 @@ def test_scoreboard() -> None:
 
 
 def test_drill() -> None:
-    """A drill starts with the operations whose ids it is given and no answers."""
+    """A drill starts with the operations whose limits it is given and no answers."""
+    # Given
+    operation_limits = {
+        "division": FactorOperationLimits(12, 4),
+        "add": OperationLimits(50),
+    }
+
     # When
-    drill = Drill(
-        ["division", "add"], largest_number=12, largest_factor=4, question_count=5
-    )
+    drill = Drill(operation_limits, question_count=5)
 
     # Then
     assert drill.operations == [DIVIDE, ADD]
-    assert (drill.largest_number, drill.largest_factor, drill.question_count) == (
-        12,
-        4,
-        5,
-    )
+    assert drill.operation_limits == operation_limits
+    assert drill.question_count == 5
     assert drill.scoreboard.scores == {}
 
 
 @pytest.mark.parametrize(
-    ("operation_ids", "largest_number", "question_count", "message"),
+    ("operation_limits", "question_count", "message"),
     [
-        ([], None, None, "A drill needs operation ids"),
+        ({}, None, "A drill needs operation ids"),
+        ({"power": OperationLimits()}, None, "Unknown operation ids"),
         (
-            ["add"],
-            1,
+            {"add": OperationLimits(1)},
             None,
-            r"largest_number 1 is too small for operation ids \['add'\]\. Give 2",
+            "largest_number 1 is too small for operation id 'add'. Give 2",
         ),
         (
-            ["multiplication", "subtract"],
-            1,
+            {"multiplication": FactorOperationLimits(), "subtract": OperationLimits(1)},
             None,
-            r"largest_number 1 is too small for operation ids \['subtract'\]\. Give 2",
+            "largest_number 1 is too small for operation id 'subtract'. Give 2",
         ),
-        (["multiplication"], 0, None, r"operation ids \['multiplication'\]\. Give 1"),
-        (["add"], None, 0, "question_count 0 is below 1"),
+        (
+            {"multiplication": FactorOperationLimits(0)},
+            None,
+            "operation id 'multiplication'. Give 1",
+        ),
+        (
+            {"division_with_remainder": FactorOperationLimits(2)},
+            None,
+            "operation id 'division_with_remainder'. Give 3",
+        ),
+        (
+            {"multiplication": FactorOperationLimits(largest_factor=0)},
+            None,
+            "largest_factor 0 is too small for operation id 'multiplication'. Give 1",
+        ),
+        (
+            {"division_with_remainder": FactorOperationLimits(largest_factor=1)},
+            None,
+            "operation id 'division_with_remainder'. Give 2",
+        ),
+        (
+            {"add": FactorOperationLimits(), "multiplication": FactorOperationLimits()},
+            None,
+            "operation id 'add' has no factors",
+        ),
+        ({"add": OperationLimits()}, 0, "question_count 0 is below 1"),
     ],
 )
 def test_drill__rejects(
-    operation_ids: list[str],
-    largest_number: int | None,
+    operation_limits: dict[str, OperationLimits],
     question_count: int | None,
     message: str,
 ) -> None:
-    """A drill with no operations, too small a largest number or no questions fails."""
+    """A drill with no operations, wrong limits or no questions fails."""
     with pytest.raises(ValueError, match=message):
-        Drill(
-            operation_ids, largest_number=largest_number, question_count=question_count
-        )
-
-
-def test_drill__smallest_largest_number() -> None:
-    """Multiplication and division accept 1 as the largest number."""
-    # When
-    drill = Drill(["multiplication", "division"], largest_number=1)
-
-    # Then
-    assert drill.largest_number == 1
-
-
-@pytest.mark.parametrize(
-    ("operation_ids", "largest_factor", "message"),
-    [
-        (
-            ["add", "square"],
-            3,
-            r"largest_factor 3 limits none of the operation ids \['add', 'square'\]",
-        ),
-        (
-            ["multiplication", "add"],
-            0,
-            r"largest_factor 0 is too small for operation ids \['multiplication'\]\. "
-            "Give 1",
-        ),
-        (
-            ["division", "division_with_remainder"],
-            1,
-            r"too small for operation ids \['division_with_remainder'\]\. Give 2",
-        ),
-    ],
-)
-def test_drill__rejects_largest_factor(
-    operation_ids: list[str], largest_factor: int, message: str
-) -> None:
-    """A largest factor no operation uses, or one too small, fails."""
-    with pytest.raises(ValueError, match=message):
-        Drill(operation_ids, largest_factor=largest_factor)
+        Drill(operation_limits, question_count=question_count)
 
 
 @pytest.mark.parametrize(("question_count", "asked"), [(2, 2), (None, 50)])
@@ -118,7 +105,9 @@ def test_questions(
     """A drill asks ``question_count`` questions, or never stops without one."""
     # Given
     monkeypatch.setattr("tabliczka.practice.service.choice", lambda operations: ADD)
-    questions = Drill(["add"], question_count=question_count).questions()
+    questions = Drill(
+        {"add": OperationLimits()}, question_count=question_count
+    ).questions()
 
     # When
     taken = [question for question, _ in zip(questions, range(50), strict=False)]
@@ -129,12 +118,12 @@ def test_questions(
 
 @pytest.mark.parametrize(
     ("largest_number", "upper_bounds"),
-    [(None, [20, 10]), (49, [49, 7])],
+    [(None, [20, 10]), (49, [49, 10])],
 )
 def test_questions__largest_number(
     monkeypatch: pytest.MonkeyPatch, largest_number: int | None, upper_bounds: list[int]
 ) -> None:
-    """Each operation uses ``largest_number`` when given, otherwise its default."""
+    """Each operation uses its own largest number, or its default without one."""
     # Given
     operations = iter((ADD, SQUARE))
     monkeypatch.setattr(
@@ -147,7 +136,10 @@ def test_questions__largest_number(
         return low
 
     monkeypatch.setattr("tabliczka.exercises.service.randint", randint)
-    drill = Drill(["add", "square"], largest_number=largest_number, question_count=2)
+    drill = Drill(
+        {"add": OperationLimits(largest_number), "square": OperationLimits()},
+        question_count=2,
+    )
 
     # When
     list(drill.questions())
@@ -156,18 +148,28 @@ def test_questions__largest_number(
     assert [asked_upper_bounds[0], asked_upper_bounds[2]] == upper_bounds
 
 
-def test_questions__largest_factor() -> None:
-    """Questions keep their factors within ``largest_factor``."""
+def test_questions__limits_per_operation(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Addition up to 100 and multiplication up to 30 go in one drill."""
     # Given
+    operations = iter((ADD, MULTIPLY) * 100)
+    monkeypatch.setattr(
+        "tabliczka.practice.service.choice", lambda choices: next(operations)
+    )
     drill = Drill(
-        ["multiplication"], largest_number=30, largest_factor=10, question_count=100
+        {
+            "add": OperationLimits(100),
+            "multiplication": FactorOperationLimits(30, 10),
+        },
+        question_count=200,
     )
 
     # When
     questions = list(drill.questions())
 
     # Then
-    for question in questions:
+    sums = [question.answer for question in questions[::2]]
+    assert 30 < max(sums) <= 100
+    for question in questions[1::2]:
         first, second = (int(factor) for factor in question.expression.split("x"))
         assert first <= 10 and second <= 10
         assert question.answer <= 30
@@ -180,7 +182,7 @@ def test_questions__largest_factor() -> None:
 def test_check_answer(offset: int, *, correct: bool, score: Score) -> None:
     """An answer is checked against the question and counted for its operation."""
     # Given
-    drill = Drill(["add"])
+    drill = Drill({"add": OperationLimits()})
     question = ADD.generate(10)
     given_answer = question.answer + offset
 
@@ -201,7 +203,7 @@ def test_check_answer__remainder(
 ) -> None:
     """A division with remainder is right only with both the quotient and remainder."""
     # Given
-    drill = Drill(["division_with_remainder"])
+    drill = Drill({"division_with_remainder": FactorOperationLimits()})
     question = Question("17:5", 3, "division_with_remainder", remainder=2)
 
     # When
@@ -232,7 +234,9 @@ def test_check_answer__rejects(
 ) -> None:
     """A remainder for a question with none, or none for one with one, is rejected."""
     # Given
-    drill = Drill(["add", "division_with_remainder"])
+    drill = Drill(
+        {"add": OperationLimits(), "division_with_remainder": FactorOperationLimits()}
+    )
 
     # When / Then
     with pytest.raises(ValueError, match=message):
@@ -243,7 +247,13 @@ def test_check_answer__rejects(
 def test_summary() -> None:
     """The summary sums the drill's scores and lists each operation's, in order."""
     # Given
-    drill = Drill(["subtract", "add", "division"])
+    drill = Drill(
+        {
+            "subtract": OperationLimits(),
+            "add": OperationLimits(),
+            "division": FactorOperationLimits(),
+        }
+    )
     drill.scoreboard.record("add", correct=True)
     drill.scoreboard.record("add", correct=False)
     drill.scoreboard.record("subtract", correct=False)
@@ -267,7 +277,7 @@ def test_summary() -> None:
 def test_summary__keeps_scores_when_answers_follow() -> None:
     """A summary keeps the scores it was made with after more answers."""
     # Given
-    drill = Drill(["add"])
+    drill = Drill({"add": OperationLimits()})
     drill.check_answer(ADD.generate(10), 0)
     summary = drill.summary()
 

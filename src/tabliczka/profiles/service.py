@@ -6,6 +6,7 @@ from platformdirs import user_config_dir
 
 from tabliczka.core.constants import APPLICATION_NAME
 from tabliczka.exercises import get_operations
+from tabliczka.exercises.models import FactorOperationLimits, OperationLimits
 from tabliczka.profiles.models import Profile
 from tabliczka.profiles.repository import ProfileRepository
 
@@ -20,15 +21,27 @@ def profile_path() -> Path:
 
 
 def check_field_types(profile: Profile) -> None:
-    """Reject a profile whose fields do not hold the types ``Profile`` declares."""
-    limits_valid = all(
-        limit is None or type(limit) is int
-        for limit in (
-            profile.largest_number,
-            profile.largest_factor,
-            profile.question_count,
+    """Reject a profile whose fields do not hold the types ``Profile`` declares.
+
+    An operation with factors needs ``FactorOperationLimits``, and one without
+    needs ``OperationLimits``.
+    """
+    limits = [profile.question_count]
+    for operation in get_operations(list(profile.operation_limits)):
+        operation_limits = profile.operation_limits[operation.id]
+        limits_type = (
+            OperationLimits
+            if operation.smallest_largest_factor is None
+            else FactorOperationLimits
         )
-    )
+        if type(operation_limits) is not limits_type:
+            raise ValueError(
+                f"The operation id {operation.id!r} needs {limits_type.__name__}."
+            )
+        limits.append(operation_limits.largest_number)
+        if isinstance(operation_limits, FactorOperationLimits):
+            limits.append(operation_limits.largest_factor)
+    limits_valid = all(limit is None or type(limit) is int for limit in limits)
     if not isinstance(profile.name, str) or not limits_valid:
         raise ValueError(
             "A profile needs a name as text, and largest_number, largest_factor "
@@ -45,7 +58,6 @@ def load_profile() -> Profile:
     try:
         profile = ProfileRepository(path).read()
         check_field_types(profile)
-        get_operations(profile.operation_ids)
     except (KeyError, TypeError, ValueError) as error:
         raise ValueError(
             f"The profile file {path} cannot be read ({error!r}). "

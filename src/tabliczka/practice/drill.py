@@ -1,9 +1,9 @@
 """Running a drill: asking its questions, scoring the answers, summing up."""
 
-from collections.abc import Iterator, Sequence
+from collections.abc import Iterator, Mapping
 
 from tabliczka.exercises import get_operations
-from tabliczka.exercises.models import Question
+from tabliczka.exercises.models import OperationLimits, Question
 from tabliczka.practice import service
 from tabliczka.practice.models import Scoreboard, Summary
 
@@ -13,28 +13,25 @@ class Drill:
 
     def __init__(
         self,
-        operation_ids: Sequence[str],
+        operation_limits: Mapping[str, OperationLimits],
         *,
-        largest_number: int | None = None,
-        largest_factor: int | None = None,
         question_count: int | None = None,
     ) -> None:
         """Start a drill of the operations with the given ids, with no answers yet.
 
-        Reject no operation ids, a ``largest_number`` below an operation's
-        ``smallest_largest_number``, a ``largest_factor`` when no operation has
-        factors or below one's ``smallest_largest_factor``, and a ``question_count``
-        below 1.
+        ``operation_limits`` holds each operation's limits by its id. Reject no
+        operations, a ``largest_number`` below the operation's
+        ``smallest_largest_number``, ``FactorOperationLimits`` for an operation
+        without factors, a ``largest_factor`` below the operation's
+        ``smallest_largest_factor``, and a ``question_count`` below 1.
         """
-        self.operations = get_operations(operation_ids)
+        self.operations = get_operations(list(operation_limits))
+        self.operation_limits = dict(operation_limits)
         service.check_drill(
             self.operations,
-            largest_number=largest_number,
-            largest_factor=largest_factor,
+            operation_limits=self.operation_limits,
             question_count=question_count,
         )
-        self.largest_number = largest_number
-        self.largest_factor = largest_factor
         self.question_count = question_count
         self.scoreboard = Scoreboard()
 
@@ -42,8 +39,7 @@ class Drill:
         """Yield the drill's questions until it has asked ``question_count``, if set."""
         return service.ask_questions(
             self.operations,
-            largest_number=self.largest_number,
-            largest_factor=self.largest_factor,
+            operation_limits=self.operation_limits,
             question_count=self.question_count,
         )
 
