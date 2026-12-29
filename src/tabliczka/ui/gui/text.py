@@ -6,10 +6,11 @@ ERROR_MESSAGE = "Coś poszło nie tak. Zamknij program i uruchom go jeszcze raz.
 NAME_LABEL = "Jak masz na imię?"
 OPERATIONS_LABEL = "Co ćwiczymy?"
 LARGEST_NUMBER_LABEL = "Największa liczba:"
-LARGEST_FACTOR_LABEL = "Największy czynnik:"
-LARGEST_FACTOR_TOOLTIP = (
-    "W mnożeniu ogranicza oba czynniki, a w dzieleniu dzielnik i wynik."
-)
+LARGEST_FACTOR_LABELS_BY_ID = {
+    "multiplication": "Największy czynnik:",
+    "division": "Największy dzielnik i iloraz:",
+    "division_with_remainder": "Największy dzielnik i iloraz:",
+}
 QUESTION_COUNT_LABEL = "Liczba pytań:"
 DEFAULT_LARGEST_NUMBER_TEXT = "jak zwykle"
 NO_LARGEST_FACTOR_TEXT = "bez limitu"

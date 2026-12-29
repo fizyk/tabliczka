@@ -1,9 +1,13 @@
 """Tests for the window that moves between the pages."""
 
+from unittest.mock import patch
+
 from packaging.version import Version
 from PySide6.QtCore import Qt
 from pytestqt.qtbot import QtBot
 
+from tabliczka.exercises.models import FactorOperationLimits, OperationLimits
+from tabliczka.practice import Drill
 from tabliczka.profiles import load_profile, save_profile
 from tabliczka.profiles.models import Profile
 from tabliczka.releases.models import Release
@@ -61,27 +65,28 @@ def test_drill_window__stop(qtbot: QtBot, addition_only: None) -> None:
 
 
 def test_drill_window__saved_profile(qtbot: QtBot, addition_only: None) -> None:
-    """The start page shows the saved profile, and starting saves the changes."""
+    """The start page shows the saved profile, and starting saves and uses changes."""
     # Given
-    save_profile(
-        Profile(
-            "Ala", ("add",), largest_number=12, largest_factor=None, question_count=5
-        )
-    )
+    operation_limits = {
+        "add": OperationLimits(100),
+        "multiplication": FactorOperationLimits(30, 10),
+    }
+    save_profile(Profile("Ala", operation_limits, question_count=5))
     window = DrillWindow()
     qtbot.addWidget(window)
     assert window.start_page.profile() == Profile(
-        "Ala", ("add",), largest_number=12, largest_factor=None, question_count=5
+        "Ala", operation_limits, question_count=5
     )
-    window.start_page.question_count.setValue(3)
+    window.start_page.largest_number_boxes["add"].setValue(50)
 
     # When
-    qtbot.mouseClick(window.start_page.start_button, Qt.MouseButton.LeftButton)
+    with patch("tabliczka.ui.gui.drill_window.Drill", wraps=Drill) as drill:
+        qtbot.mouseClick(window.start_page.start_button, Qt.MouseButton.LeftButton)
 
     # Then
-    assert load_profile() == Profile(
-        "Ala", ("add",), largest_number=12, largest_factor=None, question_count=3
-    )
+    changed = {**operation_limits, "add": OperationLimits(50)}
+    assert load_profile() == Profile("Ala", changed, question_count=5)
+    drill.assert_called_once_with(changed, question_count=5)
 
 
 def test_drill_window__new_version(qtbot: QtBot) -> None:

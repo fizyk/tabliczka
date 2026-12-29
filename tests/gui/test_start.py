@@ -1,14 +1,15 @@
 """Tests for the start page."""
 
 import pytest
+from PySide6.QtWidgets import QLabel
 from pytestqt.qtbot import QtBot
 
+from tabliczka.exercises.models import FactorOperationLimits, OperationLimits
 from tabliczka.profiles.models import Profile
 from tabliczka.ui.gui.pages.start import StartPage
 
-EMPTY_PROFILE = Profile(
-    "", (), largest_number=None, largest_factor=None, question_count=None
-)
+EMPTY_PROFILE = Profile("", {}, question_count=None)
+FACTOR_OPERATION_IDS = ["multiplication", "division", "division_with_remainder"]
 
 
 def choose(page: StartPage, name: str, operation_ids: list[str]) -> None:
@@ -45,145 +46,79 @@ def test_start_page__start_button(
     assert page.start_button.isEnabled() is enabled
 
 
-@pytest.mark.parametrize(
-    ("operation_ids", "minimum"),
-    [(["add", "subtract"], 1), (["multiplication", "division"], 0), ([], 0)],
-)
-def test_start_page__largest_number_default(
-    qtbot: QtBot, operation_ids: list[str], minimum: int
-) -> None:
-    """The largest number stays each operation's own until chosen."""
-    # Given
-    page = StartPage(EMPTY_PROFILE)
-    qtbot.addWidget(page)
-
+def test_start_page__limit_boxes(qtbot: QtBot) -> None:
+    """Each operation has a largest number, and those with factors a largest factor."""
     # When
-    choose(page, "Ala", operation_ids)
+    qtbot.addWidget(page := StartPage(EMPTY_PROFILE))
 
     # Then
-    assert page.largest_number.minimum() == minimum
-    assert page.largest_number.text() == "jak zwykle"
-    assert page.chosen_largest_number() is None
+    assert list(page.largest_number_boxes) == list(page.operation_boxes)
+    assert list(page.largest_factor_boxes) == FACTOR_OPERATION_IDS
+    assert {box.text() for box in page.largest_number_boxes.values()} == {"jak zwykle"}
+    assert {box.text() for box in page.largest_factor_boxes.values()} == {"bez limitu"}
+    labels = [label.text() for label in page.findChildren(QLabel)]
+    assert labels.count("Największy czynnik:") == 1
+    assert labels.count("Największy dzielnik i iloraz:") == 2
 
 
-@pytest.mark.parametrize(("chosen", "largest_number"), [(1, 2), (5, 5)])
-def test_start_page__largest_number_chosen(
-    qtbot: QtBot, chosen: int, largest_number: int
-) -> None:
-    """A chosen largest number stays chosen, raised to what the operations allow."""
+def test_start_page__limit_boxes_enabled(qtbot: QtBot) -> None:
+    """Only a chosen operation's limits can be changed."""
     # Given
-    page = StartPage(EMPTY_PROFILE)
-    qtbot.addWidget(page)
-    choose(page, "Ala", ["multiplication"])
-    page.largest_number.setValue(chosen)
+    qtbot.addWidget(page := StartPage(EMPTY_PROFILE))
 
     # When
-    page.operation_boxes["add"].setChecked(True)
+    choose(page, "Ala", ["add", "division"])
 
     # Then
-    assert page.chosen_largest_number() == largest_number
+    for boxes in (page.largest_number_boxes, page.largest_factor_boxes):
+        for operation_id, box in boxes.items():
+            assert box.isEnabled() is (operation_id in ["add", "division"])
 
 
 @pytest.mark.parametrize(
-    ("operation_ids", "minimum", "enabled"),
+    ("operation_id", "smallest_number", "smallest_factor"),
     [
-        (["multiplication", "add"], 0, True),
-        (["division_with_remainder"], 1, True),
-        (["add", "square"], 0, False),
+        ("add", 2, None),
+        ("multiplication", 1, 1),
+        ("division_with_remainder", 3, 2),
     ],
 )
-def test_start_page__largest_factor_default(
-    qtbot: QtBot, operation_ids: list[str], minimum: int, *, enabled: bool
-) -> None:
-    """The largest factor stays unlimited until chosen.
-
-    It can be chosen only when an operation has factors.
-    """
-    # Given
-    page = StartPage(EMPTY_PROFILE)
-    qtbot.addWidget(page)
-
-    # When
-    choose(page, "Ala", operation_ids)
-
-    # Then
-    assert page.largest_factor.minimum() == minimum
-    assert page.largest_factor.text() == "bez limitu"
-    assert page.largest_factor.isEnabled() is enabled
-    assert page.chosen_largest_factor() is None
-
-
-@pytest.mark.parametrize(
-    ("operation_id", "largest_factor"),
-    [("division_with_remainder", 2), ("add", None)],
-)
-def test_start_page__largest_factor_chosen(
-    qtbot: QtBot, operation_id: str, largest_factor: int | None
-) -> None:
-    """A chosen largest factor is raised to what the operations allow.
-
-    It is dropped while no chosen operation has factors.
-    """
-    # Given
-    page = StartPage(EMPTY_PROFILE)
-    qtbot.addWidget(page)
-    choose(page, "Ala", ["multiplication"])
-    page.largest_factor.setValue(1)
-
-    # When
-    choose(page, "Ala", [operation_id])
-
-    # Then
-    assert page.chosen_largest_factor() == largest_factor
-
-
-@pytest.mark.parametrize(
-    ("largest_number", "largest_factor", "question_count", "profile"),
-    [
-        (
-            12,
-            4,
-            5,
-            Profile(
-                "Ala",
-                ("add", "division"),
-                largest_number=12,
-                largest_factor=4,
-                question_count=5,
-            ),
-        ),
-        (
-            0,
-            0,
-            0,
-            Profile(
-                "Ala",
-                ("add", "division"),
-                largest_number=None,
-                largest_factor=None,
-                question_count=None,
-            ),
-        ),
-    ],
-)
-def test_start_page__profile(
+def test_start_page__smallest_limits(
     qtbot: QtBot,
-    largest_number: int,
-    largest_factor: int,
-    question_count: int,
-    profile: Profile,
+    operation_id: str,
+    smallest_number: int,
+    smallest_factor: int | None,
 ) -> None:
-    """The typed name and the chosen operations and limits are returned together."""
+    """A box goes no lower than its operation allows, below which is no limit."""
+    # When
+    qtbot.addWidget(page := StartPage(EMPTY_PROFILE))
+
+    # Then
+    assert page.largest_number_boxes[operation_id].minimum() == smallest_number - 1
+    if smallest_factor is not None:
+        assert page.largest_factor_boxes[operation_id].minimum() == smallest_factor - 1
+
+
+def test_start_page__profile(qtbot: QtBot) -> None:
+    """The typed name and each chosen operation's limits are returned together."""
     # Given
-    page = StartPage(EMPTY_PROFILE)
-    qtbot.addWidget(page)
-    choose(page, " Ala ", ["division", "add"])
-    page.largest_number.setValue(largest_number)
-    page.largest_factor.setValue(largest_factor)
-    page.question_count.setValue(question_count)
+    qtbot.addWidget(page := StartPage(EMPTY_PROFILE))
+    choose(page, " Ala ", ["multiplication", "add", "division"])
+    page.largest_number_boxes["add"].setValue(100)
+    page.largest_number_boxes["multiplication"].setValue(30)
+    page.largest_factor_boxes["multiplication"].setValue(10)
+    page.question_count.setValue(5)
 
     # When / Then
-    assert page.profile() == profile
+    assert page.profile() == Profile(
+        "Ala",
+        {
+            "add": OperationLimits(100),
+            "multiplication": FactorOperationLimits(30, 10),
+            "division": FactorOperationLimits(),
+        },
+        question_count=5,
+    )
 
 
 @pytest.mark.parametrize(
@@ -191,17 +126,11 @@ def test_start_page__profile(
     [
         Profile(
             "Ala",
-            ("add", "division"),
-            largest_number=12,
-            largest_factor=4,
+            {"add": OperationLimits(12), "division": FactorOperationLimits(40, 4)},
             question_count=5,
         ),
         Profile(
-            "Ala",
-            ("multiplication",),
-            largest_number=None,
-            largest_factor=None,
-            question_count=None,
+            "Ala", {"multiplication": FactorOperationLimits()}, question_count=None
         ),
     ],
 )

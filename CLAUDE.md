@@ -45,22 +45,26 @@ Views stay in `ui/`; a domain package holds no view code.
   the smallest `largest_number` it accepts, `smallest_largest_number`. Multiplication
   and both divisions also keep their factors, divisor and quotient at most an optional
   `largest_factor`, at least their `smallest_largest_factor`; the other operations'
-  `smallest_largest_factor` is `None`. It holds no
+  `smallest_largest_factor` is `None`. The limits of one operation are an
+  `OperationLimits` with its `largest_number`, or, only for an operation with factors,
+  a `FactorOperationLimits` that adds `largest_factor`. It holds no
   Polish text: a question carries only its `expression`, such as `2+4`, its `answer`
   and, for division with remainder only, its `remainder`.
   `get_operations(operation_ids)`, exported from the package, looks them up.
-- `practice` - `Drill(operation_ids, largest_number=, largest_factor=, question_count=)` in `drill.py`
-  holds the operations, limits and `Scoreboard`; `drill.questions()` yields its
+- `practice` - `Drill(operation_limits, question_count=)` in `drill.py`
+  holds the operations, each one's limits by its id and the `Scoreboard`; `drill.questions()` yields its
   questions, `drill.check_answer(question, given_answer)` scores each and
   `drill.summary()` returns the `Summary` of scores, through the stateless functions
   in `service.py`. It knows nothing of the window and never
   decides which operations run.
 - `profiles` - `load_profile()` and `save_profile(profile)`, exported from the
-  package, keep one `Profile` per user account: the learner's name, operation ids,
-  `largest_number`, `largest_factor` and `question_count`. `load_profile()` returns an empty profile,
+  package, keep one `Profile` per user account: the learner's name,
+  `operation_limits`, whose keys are the chosen operation ids, and `question_count`. `load_profile()` returns an empty profile,
   with no name and no operations, when none is saved. `service.py` finds the file in
   the account's app data folder with `platformdirs` and rejects one it cannot read
-  back; `ProfileRepository` in `repository.py` reads and writes it as JSON.
+  back; `ProfileRepository` in `repository.py` reads and writes it as JSON, checking
+  what it reads with `pydantic` and giving each operation of a file saved with shared
+  limits those limits.
 - `releases` - `read_release(reply_body)` reads GitHub's reply about the latest
   release, at `LATEST_RELEASE_URL`, into a `Release` with its `version` and
   `page_url`, rejecting any other reply, and `is_newer(release, program_version)`
