@@ -19,11 +19,8 @@ class Drill:
     ) -> None:
         """Start a drill of the operations with the given ids, with no answers yet.
 
-        ``operation_limits`` holds each operation's limits by its id. Reject no
-        operations, a ``largest_number`` below the operation's
-        ``smallest_largest_number``, ``FactorOperationLimits`` for an operation
-        without factors, a ``largest_factor`` below the operation's
-        ``smallest_largest_factor``, and a ``question_count`` below 1.
+        ``operation_limits`` holds each operation's limits by its id. Reject what
+        ``service.check_drill`` rejects.
         """
         self.operations = get_operations(list(operation_limits))
         self.operation_limits = dict(operation_limits)

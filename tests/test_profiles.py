@@ -130,12 +130,12 @@ def stored(operation_limits: str, *, name: str = '"Ala"', count: str = "null") -
     ("content", "message"),
     [
         ("{", "JSONDecodeError"),
-        ("[]", "TypeError"),
-        ('"text"', "TypeError"),
-        ('{"name": "Ala"}', "KeyError"),
+        ("[]", "valid dictionary"),
+        ('"text"', "valid dictionary"),
+        ('{"name": "Ala"}', "Field required"),
         (
             '{"name": "Ala", "operation_ids": ["add"], "largest_number": null}',
-            "TypeError",
+            "question_count",
         ),
         (
             '{"name": "Ala", "operation_ids": ["power"], "largest_number": null, '
@@ -150,18 +150,19 @@ def stored(operation_limits: str, *, name: str = '"Ala"', count: str = "null") -
         (
             '{"name": "Ala", "operation_ids": ["multiplication"], '
             '"largest_number": null, "largest_factor": "3", "question_count": null}',
-            "A profile needs",
+            "largest_factor",
         ),
-        (stored("[]"), "TypeError"),
-        (stored('{"add": 12}'), "TypeError"),
-        (stored('{"add": {"largest": 12}}'), "TypeError"),
+        (stored("[]"), "operation_limits"),
+        (stored('{"add": 12}'), "valid dictionary"),
+        (stored('{"add": {"largest": 12}}'), "largest"),
         (stored('{"power": {}}'), "Unknown operation ids"),
-        (stored("{}", name="12"), "A profile needs"),
-        (stored("{}", count="1.5"), "A profile needs"),
-        (stored('{"add": {"largest_number": "12"}}'), "A profile needs"),
-        (stored('{"division": {"largest_factor": "3"}}'), "A profile needs"),
-        (stored('{"add": {"largest_factor": null}}'), "needs OperationLimits"),
-        (stored('{"division": {}}'), "needs FactorOperationLimits"),
+        (stored("{}", name="12"), "name"),
+        (stored("{}", count="1.5"), "question_count"),
+        (stored("{}", count="true"), "question_count"),
+        (stored('{"add": {"largest_number": "12"}}'), "largest_number"),
+        (stored('{"division": {"largest_factor": "3"}}'), "largest_factor"),
+        (stored('{"add": {"largest_factor": null}}'), "largest_factor"),
+        (stored('{}, "operation": "add"'), "Extra inputs"),
     ],
 )
 def test_load_profile__rejects(

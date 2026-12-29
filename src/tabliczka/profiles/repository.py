@@ -6,9 +6,21 @@ from pathlib import Path
 from tempfile import NamedTemporaryFile
 from typing import Any
 
+from pydantic import BaseModel, ConfigDict, TypeAdapter
+
 from tabliczka.exercises import get_operations
 from tabliczka.exercises.models import FactorOperationLimits, OperationLimits
 from tabliczka.profiles.models import Profile
+
+
+class StoredProfile(BaseModel):
+    """The values a profile file holds, before each operation's limits are read."""
+
+    model_config = ConfigDict(strict=True, extra="forbid")
+
+    name: str
+    operation_limits: dict[str, dict[str, Any]]
+    question_count: int | None
 
 
 class ProfileRepository:
@@ -29,19 +41,14 @@ class ProfileRepository:
         except FileNotFoundError:
             return Profile(name="", operation_limits={}, question_count=None)
         fields = json.loads(text)
-        if not isinstance(fields, dict):
-            raise TypeError("The profile is not an object.")
-        if "operation_limits" in fields:
-            fields["operation_limits"] = read_operation_limits(
-                fields["operation_limits"]
-            )
-        else:
-            fields["operation_limits"] = split_shared_limits(
-                fields.pop("operation_ids"),
-                largest_number=fields.pop("largest_number"),
-                largest_factor=fields.pop("largest_factor", None),
-            )
-        return Profile(**fields)
+        if isinstance(fields, dict) and "operation_ids" in fields:
+            fields = split_shared_limits(fields)
+        stored = StoredProfile.model_validate(fields)
+        return Profile(
+            stored.name,
+            read_operation_limits(stored.operation_limits),
+            stored.question_count,
+        )
 
     def write(self, profile: Profile) -> None:
         """Store the profile, creating its folder when missing.
@@ -57,31 +64,37 @@ class ProfileRepository:
             Path(temporary_file.name).replace(self.path)
 
 
-def read_operation_limits(stored: Any) -> dict[str, OperationLimits]:
-    """Return the stored limits of each operation, with a factor where one is stored."""
-    if not isinstance(stored, dict):
-        raise TypeError("operation_limits is not an object.")
-    return {
-        operation_id: FactorOperationLimits(**limits)
-        if "largest_factor" in limits
-        else OperationLimits(**limits)
-        for operation_id, limits in stored.items()
-    }
-
-
-def split_shared_limits(
-    operation_ids: list[str],
-    *,
-    largest_number: int | None,
-    largest_factor: int | None,
+def read_operation_limits(
+    stored: dict[str, dict[str, Any]],
 ) -> dict[str, OperationLimits]:
-    """Return the drill's shared limits as each operation's own.
+    """Return the stored limits of each operation, as the type the operation takes."""
+    operation_limits = {}
+    for operation in get_operations(list(stored)):
+        limits_type = (
+            OperationLimits
+            if operation.smallest_largest_factor is None
+            else FactorOperationLimits
+        )
+        # Strict validation makes a dataclass from JSON, but not from a dict.
+        operation_limits[operation.id] = TypeAdapter(limits_type).validate_json(
+            json.dumps(stored[operation.id]), strict=True, extra="forbid"
+        )
+    return operation_limits
+
+
+def split_shared_limits(fields: dict[str, Any]) -> dict[str, Any]:
+    """Return a file's fields with its shared limits as each operation's own.
 
     Only an operation with factors takes the largest factor.
     """
-    return {
-        operation.id: OperationLimits(largest_number)
+    fields = dict(fields)
+    operations = get_operations(fields.pop("operation_ids"))
+    largest_number = fields.pop("largest_number")
+    largest_factor = fields.pop("largest_factor", None)
+    fields["operation_limits"] = {
+        operation.id: {"largest_number": largest_number}
         if operation.smallest_largest_factor is None
-        else FactorOperationLimits(largest_number, largest_factor)
-        for operation in get_operations(operation_ids)
+        else {"largest_number": largest_number, "largest_factor": largest_factor}
+        for operation in operations
     }
+    return fields

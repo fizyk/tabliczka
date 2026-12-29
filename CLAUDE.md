@@ -62,8 +62,9 @@ Views stay in `ui/`; a domain package holds no view code.
   `operation_limits`, whose keys are the chosen operation ids, and `question_count`. `load_profile()` returns an empty profile,
   with no name and no operations, when none is saved. `service.py` finds the file in
   the account's app data folder with `platformdirs` and rejects one it cannot read
-  back; `ProfileRepository` in `repository.py` reads and writes it as JSON, giving
-  each operation of a file saved with shared limits those limits.
+  back; `ProfileRepository` in `repository.py` reads and writes it as JSON, checking
+  what it reads with `pydantic` and giving each operation of a file saved with shared
+  limits those limits.
 - `releases` - `read_release(reply_body)` reads GitHub's reply about the latest
   release, at `LATEST_RELEASE_URL`, into a `Release` with its `version` and
   `page_url`, rejecting any other reply, and `is_newer(release, program_version)`
