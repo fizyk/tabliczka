@@ -3,6 +3,15 @@ CHANGELOG
 
 .. towncrier release notes start
 
+tabliczka 0.11.0 (2026-12-30)
+=============================
+
+Features
+--------
+
+- Set the limits for each operation separately, next to it on the start page, so that one drill can, for example, add up to 100 and multiply up to 30. For division the largest factor is now named as the largest divisor and quotient. Your saved limits are kept, applied to each chosen operation. (`#66 <https://github.com/fizyk/tabliczka/issues/66>`__)
+
+
 tabliczka 0.10.0 (2026-12-27)
 =============================
 
