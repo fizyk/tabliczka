@@ -1,0 +1,30 @@
+name: Build the Windows program
+description: >-
+  Test the program, build it with PyInstaller and pack it, with its licence files,
+  into dist/tabliczka-setup.exe.
+
+runs:
+  using: composite
+  steps:
+    - uses: astral-sh/setup-uv@07a047e608db84b3d8c06cd9a7c7dcc9c355c18e # v10.3.2
+    - name: Run tests
+      shell: bash
+      run: uv run --locked --group windows pytest
+    - name: Build the program
+      shell: bash
+      run: >-
+        uv run --locked --group windows pyinstaller
+        --onedir --windowed --name tabliczka src/tabliczka/__main__.py
+    - name: Write the licence notices
+      shell: bash
+      run: |
+        uv run --locked --group windows python release/notices.py dist/NOTICES.txt
+        cp LICENSE dist/LICENSE.txt
+    - name: Build the installer
+      shell: pwsh
+      run: |
+        $version = uv version --short
+        & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" "/DAppVersion=$version" release\tabliczka.iss
+        if ($LASTEXITCODE -ne 0) {
+          throw "Inno Setup failed with exit code $LASTEXITCODE."
+        }

@@ -1,0 +1,30 @@
+name: Publish the release
+description: >-
+  Create the GitHub Release of a version, with its CHANGES.rst section as notes and
+  the installer and licence files from dist/.
+
+inputs:
+  version:
+    description: The version's tag, such as v1.2.3.
+    required: true
+  token:
+    description: A token that can write the repository's contents.
+    required: true
+
+runs:
+  using: composite
+  steps:
+    - name: Take this version's changelog
+      shell: bash
+      env:
+        VERSION: ${{ inputs.version }}
+      run: bash release/release-notes.sh "$VERSION" > release-notes.md
+    - name: Publish the release
+      shell: bash
+      env:
+        GH_TOKEN: ${{ inputs.token }}
+        VERSION: ${{ inputs.version }}
+      run: >-
+        gh release create "$VERSION"
+        dist/tabliczka-setup.exe dist/NOTICES.txt dist/LICENSE.txt
+        --title "tabliczka ${VERSION#v}" --notes-file release-notes.md

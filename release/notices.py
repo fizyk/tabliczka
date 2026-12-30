@@ -1,4 +1,4 @@
-"""Write the licence notices of Python and the libraries bundled into tabliczka.exe.
+"""Write the licence notices of what is bundled into the Windows program.
 
 Run in the locked environment the program is built from, so the versions and
 notices match what PyInstaller bundles:

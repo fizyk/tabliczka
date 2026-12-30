@@ -3,12 +3,18 @@ name: Release Windows program
 on:
   push:
     tags: [ 'v*' ]
+  pull_request:
+    branches: [ main ]
 
 permissions: {}
 
 concurrency:
-  group: windows-release
-  cancel-in-progress: false
+  # Releases share one group and are never cancelled; a new push to a pull
+  # request cancels the run it replaces.
+  group: >-
+    ${{ github.ref_type == 'tag' && 'windows-release'
+    || format('windows-release-{0}', github.ref) }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   build:
@@ -16,40 +22,17 @@ jobs:
     runs-on: windows-latest
     permissions:
       contents: read  # checkout only; the build never sees a token that can write
-    defaults:
-      run:
-        shell: bash
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: astral-sh/setup-uv@07a047e608db84b3d8c06cd9a7c7dcc9c355c18e # v10.3.2
-      - name: Run tests
-        run: uv run --locked --group windows pytest
-      - name: Build the program
-        run: >-
-          uv run --locked --group windows pyinstaller
-          --onefile --windowed --name tabliczka src/tabliczka/__main__.py
-      - name: Write the licence notices
-        run: |
-          uv run --locked --group windows python release/notices.py dist/NOTICES.txt
-          cp LICENSE dist/LICENSE.txt
-      - name: Start the program
-        shell: pwsh
-        run: |
-          Start-Process -FilePath dist\tabliczka.exe
-          Start-Sleep -Seconds 20
-          $windows = Get-Process -Name tabliczka -ErrorAction SilentlyContinue |
-            Where-Object MainWindowTitle -eq 'Tabliczka'
-          Stop-Process -Name tabliczka -Force -ErrorAction SilentlyContinue
-          if (-not $windows) {
-            throw 'The program did not show its window within 20 seconds.'
-          }
+      - uses: $/.github/actions/build-windows-program
+      - uses: $/.github/actions/test-windows-installer
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: tabliczka
           path: |
-            dist/tabliczka.exe
+            dist/tabliczka-setup.exe
             dist/NOTICES.txt
             dist/LICENSE.txt
           if-no-files-found: error
@@ -57,9 +40,10 @@ jobs:
   publish:
     name: Publish the release
     needs: build
+    if: github.ref_type == 'tag'
     runs-on: ubuntu-latest
     permissions:
-      contents: write  # creates the GitHub Release and uploads the program to it
+      contents: write  # creates the GitHub Release and uploads the installer to it
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -68,22 +52,7 @@ jobs:
         with:
           name: tabliczka
           path: dist
-      - name: Take this version's changelog
-        env:
-          VERSION: ${{ github.ref_name }}
-        run: |
-          awk -v header="tabliczka ${VERSION#v} " '
-            index($0, header) == 1 { found = 1; next }
-            found && /^tabliczka [0-9]/ { exit }
-            found && !/^=+$/ { print }
-          ' CHANGES.rst \
-            | sed -E 's/`(#[0-9]+) <([^>]+)>`__/[\1](\2)/g' > release-notes.md
-          test -s release-notes.md
-      - name: Publish the release
-        env:
-          GH_TOKEN: ${{ github.token }}
-          VERSION: ${{ github.ref_name }}
-        run: >-
-          gh release create "$VERSION"
-          dist/tabliczka.exe dist/NOTICES.txt dist/LICENSE.txt
-          --title "tabliczka ${VERSION#v}" --notes-file release-notes.md
+      - uses: $/.github/actions/publish-release
+        with:
+          version: ${{ github.ref_name }}
+          token: ${{ github.token }}

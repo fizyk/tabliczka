@@ -1,0 +1,1 @@
+On Windows, install the program with ``tabliczka-setup.exe``; it should open sooner. Delete the old ``tabliczka.exe``; your saved settings stay.
