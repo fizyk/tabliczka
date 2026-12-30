@@ -1,0 +1,9 @@
+name: Test the Windows installer
+description: Install dist/tabliczka-setup.exe and check that the installed program works.
+
+runs:
+  using: composite
+  steps:
+    - name: Install the program and start it
+      shell: pwsh
+      run: ./release/test-installer.ps1

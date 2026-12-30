@@ -105,7 +105,9 @@ for the current account only; its `AppId` must never change, or a newer version
 would not replace the installed one. Beside it in the release go `LICENSE.txt` and
 `NOTICES.txt`, also installed with the program, which `release/notices.py` writes
 from the locked runtime dependencies; it fails on a new dependency that ships no
-licence file.
+licence file. The workflow's steps
+are composite actions in `.github/actions/`, whose longer scripts are
+`release/test-installer.ps1` and `release/release-notes.sh`.
 
 ## Glossary
 
