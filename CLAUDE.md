@@ -12,8 +12,11 @@ uv run pytest tests/test_practice.py::<name> # one test
 uv run tabliczka                             # the window
 uv run python -m tabliczka                   # the same window
 prek run --all-files                         # formatters, linters, ty
-uv run --group windows pyinstaller --onefile --windowed --name tabliczka \
+uv run --group windows pyinstaller --onedir --windowed --name tabliczka \
   src/tabliczka/__main__.py                  # the Windows program, built on Windows
+uv run --group windows python release/notices.py dist/NOTICES.txt
+cp LICENSE dist/LICENSE.txt                  # both go into the installer
+ISCC.exe /DAppVersion=$(uv version --short) release/tabliczka.iss  # Inno Setup 6
 ```
 
 Every pull request adds a towncrier newsfragment,
@@ -93,10 +96,16 @@ view writes only its own loop over `questions()` and `check_answer()`.
 The design rationale is in `.junie/plans/modularise-tabliczka-cli.md`.
 
 Pushing a `v*` tag runs `.github/workflows/windows-release.yml`, which builds
-the windowed `tabliczka.exe` on Windows and publishes it in a GitHub Release with that version's
-`CHANGES.rst` section. Beside it go `LICENSE.txt` and `NOTICES.txt`, which
-`release/notices.py` writes from the locked runtime dependencies; it fails on a new
-dependency that ships no licence file.
+the windowed program on Windows, packs it with `release/tabliczka.iss` into the
+installer `tabliczka-setup.exe`, installs it, checks that the installed program
+shows its window and publishes the installer in a GitHub Release with that
+version's `CHANGES.rst` section. It does all but publishing on every pull request
+to `main` too, keeping the installer as the run's artifact. The installer installs
+for the current account only; its `AppId` must never change, or a newer version
+would not replace the installed one. Beside it in the release go `LICENSE.txt` and
+`NOTICES.txt`, also installed with the program, which `release/notices.py` writes
+from the locked runtime dependencies; it fails on a new dependency that ships no
+licence file.
 
 ## Glossary
 

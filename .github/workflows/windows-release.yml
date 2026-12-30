@@ -3,12 +3,18 @@ name: Release Windows program
 on:
   push:
     tags: [ 'v*' ]
+  pull_request:
+    branches: [ main ]
 
 permissions: {}
 
 concurrency:
-  group: windows-release
-  cancel-in-progress: false
+  # Releases share one group and are never cancelled; a new push to a pull
+  # request cancels the run it replaces.
+  group: >-
+    ${{ github.ref_type == 'tag' && 'windows-release'
+    || format('windows-release-{0}', github.ref) }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   build:
@@ -29,15 +35,67 @@ jobs:
       - name: Build the program
         run: >-
           uv run --locked --group windows pyinstaller
-          --onefile --windowed --name tabliczka src/tabliczka/__main__.py
+          --onedir --windowed --name tabliczka src/tabliczka/__main__.py
       - name: Write the licence notices
         run: |
           uv run --locked --group windows python release/notices.py dist/NOTICES.txt
           cp LICENSE dist/LICENSE.txt
-      - name: Start the program
+      - name: Build the installer
         shell: pwsh
         run: |
-          Start-Process -FilePath dist\tabliczka.exe
+          $version = uv version --short
+          & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" "/DAppVersion=$version" release\tabliczka.iss
+          if ($LASTEXITCODE -ne 0) {
+            throw "Inno Setup failed with exit code $LASTEXITCODE."
+          }
+      - name: Install the program and start it
+        shell: pwsh
+        run: |
+          $folder = "$env:LOCALAPPDATA\Programs\tabliczka"
+          $startMenuShortcut = "$([Environment]::GetFolderPath('Programs'))\tabliczka.lnk"
+          $desktopShortcut = "$([Environment]::GetFolderPath('Desktop'))\tabliczka.lnk"
+          $profilePath = "$env:APPDATA\tabliczka\profile.json"
+          $strayPath = "$folder\_internal\stray.txt"
+
+          function Install-Program([string[]] $options = @()) {
+            $setup = Start-Process -FilePath dist\tabliczka-setup.exe -Wait -PassThru `
+              -ArgumentList (@('/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART') + $options)
+            if ($setup.ExitCode -ne 0) {
+              throw "The installer failed with exit code $($setup.ExitCode)."
+            }
+          }
+
+          Install-Program
+          $installed = @(
+            "$folder\tabliczka.exe", "$folder\LICENSE.txt", "$folder\NOTICES.txt",
+            $startMenuShortcut, $desktopShortcut
+          )
+          foreach ($path in $installed) {
+            if (-not (Test-Path $path)) {
+              throw "The installer did not create $path."
+            }
+          }
+
+          # Install again over the first one, as an upgrade without the desktop icon.
+          Set-Content -Path $strayPath -Value 'left by an earlier version'
+          if (-not (Test-Path $profilePath)) {
+            New-Item -ItemType Directory -Force (Split-Path $profilePath) | Out-Null
+            Set-Content -Path $profilePath `
+              -Value '{"name": "Ola", "operation_limits": {}, "question_count": null}'
+          }
+          $profileHash = (Get-FileHash $profilePath).Hash
+          Install-Program '/MERGETASKS=!desktopicon'
+          if (Test-Path $strayPath) {
+            throw 'Installing again kept a file of the earlier version.'
+          }
+          if (Test-Path $desktopShortcut) {
+            throw 'Installing again without the desktop icon kept it.'
+          }
+          if ((Get-FileHash $profilePath).Hash -ne $profileHash) {
+            throw 'Installing again changed the saved profile.'
+          }
+
+          Start-Process -FilePath "$folder\tabliczka.exe"
           Start-Sleep -Seconds 20
           $windows = Get-Process -Name tabliczka -ErrorAction SilentlyContinue |
             Where-Object MainWindowTitle -eq 'Tabliczka'
@@ -49,7 +107,7 @@ jobs:
         with:
           name: tabliczka
           path: |
-            dist/tabliczka.exe
+            dist/tabliczka-setup.exe
             dist/NOTICES.txt
             dist/LICENSE.txt
           if-no-files-found: error
@@ -57,9 +115,10 @@ jobs:
   publish:
     name: Publish the release
     needs: build
+    if: github.ref_type == 'tag'
     runs-on: ubuntu-latest
     permissions:
-      contents: write  # creates the GitHub Release and uploads the program to it
+      contents: write  # creates the GitHub Release and uploads the installer to it
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -85,5 +144,5 @@ jobs:
           VERSION: ${{ github.ref_name }}
         run: >-
           gh release create "$VERSION"
-          dist/tabliczka.exe dist/NOTICES.txt dist/LICENSE.txt
+          dist/tabliczka-setup.exe dist/NOTICES.txt dist/LICENSE.txt
           --title "tabliczka ${VERSION#v}" --notes-file release-notes.md

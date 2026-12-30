@@ -1,0 +1,1 @@
+On Windows, the program is now installed: download ``tabliczka-setup.exe`` and run it once. It needs no administrator rights, installs for your account only and adds a Start menu shortcut and, unless you uncheck it, a desktop icon. The program no longer unpacks itself at every start, so it should open sooner. Delete the old ``tabliczka.exe``; your saved name and limits stay.
