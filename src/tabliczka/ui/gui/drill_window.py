@@ -4,6 +4,7 @@ from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QLabel, QMainWindow, QStackedWidget, QVBoxLayout, QWidget
 
 from tabliczka.practice import Drill
+from tabliczka.practice.models import Summary
 from tabliczka.profiles import load_profile, save_profile
 from tabliczka.releases.models import Release
 from tabliczka.ui.gui.pages.question import QuestionPage
@@ -15,6 +16,8 @@ from tabliczka.ui.gui.text import WINDOW_TITLE
 
 class DrillWindow(QMainWindow):
     """Asks for the name and the drill, runs the drill, then shows the summary.
+
+    From the summary the learner can go back to the start page for another drill.
 
     The start page shows the profile saved at the last start, and each start saves
     it. The feedback on the last answer stays below the pages, and the notice of a
@@ -60,9 +63,26 @@ class DrillWindow(QMainWindow):
                 feedback_html(question, correct=correct)
             )
         )
-        page.finished.connect(lambda: self.show_page(SummaryPage(drill.summary())))
+        page.finished.connect(lambda: self.show_summary(drill.summary()))
         self.show_page(page)
         page.given_answer.setFocus()
+
+    def show_summary(self, summary: Summary) -> None:
+        """Show a finished drill's summary."""
+        page = SummaryPage(summary)
+        page.start_over_button.clicked.connect(self.start_over)
+        self.show_page(page)
+
+    def start_over(self) -> None:
+        """Go back to the start page, dropping the finished drill and its feedback."""
+        self.pages.setCurrentWidget(self.start_page)
+        for index in reversed(range(self.pages.count())):
+            page = self.pages.widget(index)
+            if isinstance(page, QuestionPage | SummaryPage):
+                self.pages.removeWidget(page)
+                page.deleteLater()
+        self.feedback.clear()
+        self.start_page.name.setFocus()
 
     def show_page(self, page: QWidget) -> None:
         """Replace the current page with ``page``."""
