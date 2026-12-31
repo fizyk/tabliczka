@@ -3,6 +3,15 @@ CHANGELOG
 
 .. towncrier release notes start
 
+tabliczka 0.12.0 (2026-12-31)
+=============================
+
+Features
+--------
+
+- On Windows, install the program with ``tabliczka-setup.exe``; it should open sooner. Delete the old ``tabliczka.exe``; your saved settings stay. (`#70 <https://github.com/fizyk/tabliczka/issues/70>`__)
+
+
 tabliczka 0.11.0 (2026-12-30)
 =============================
 
