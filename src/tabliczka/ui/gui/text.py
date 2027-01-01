@@ -18,6 +18,7 @@ NO_QUESTION_COUNT_TEXT = "bez limitu"
 START_BUTTON_TEXT = "Zaczynamy!"
 ANSWER_BUTTON_TEXT = "Odpowiedz"
 STOP_BUTTON_TEXT = "Koniec"
+START_OVER_BUTTON_TEXT = "Zacznij od nowa"
 
 NEW_VERSION_TEXT = "Jest już nowa wersja programu: {version}."
 NEW_VERSION_LINK_TEXT = "Zobacz ją tutaj"

@@ -78,6 +78,8 @@ Polish terms are what the learner sees; identifiers are English.
 | question page | The page that asks a drill's questions one at a time. | `QuestionPage` | `src/tabliczka/ui/gui/pages/question.py`, `QuestionPage` |
 | answer button (Odpowiedz) | The button that scores the typed answer, as pressing Enter does. | `answer_button`, with its text in `ANSWER_BUTTON_TEXT` | `src/tabliczka/ui/gui/pages/question.py`, `QuestionPage` |
 | stop button (Koniec) | The button that ends a drill in the window and shows the summary. | `stop_button`, with its text in `STOP_BUTTON_TEXT` | `src/tabliczka/ui/gui/pages/question.py`, `QuestionPage` |
+| summary page | The page that shows a finished drill's summary. | `SummaryPage`; `summary_label` | `src/tabliczka/ui/gui/pages/summary.py`, `SummaryPage` |
+| start over button (Zacznij od nowa) | The button on the summary page that goes back to the start page, which keeps the finished drill's choices. | `start_over_button`, with its text in `START_OVER_BUTTON_TEXT`; `DrillWindow.start_over` | `src/tabliczka/ui/gui/pages/summary.py`, `SummaryPage` |
 | feedback (Dobrze, Niestety, źle) | What the learner is told after each answer: right, or wrong with the correct answer. | `CORRECT_FEEDBACK`, `wrong_feedback`, with the correct answer as said aloud in `answer_text`; coloured by `feedback_html` | `src/tabliczka/ui/text.py` |
 | notebook paper | The squared paper with a margin line that every page of the window lies on. | `NotebookPaper` | `src/tabliczka/ui/gui/notebook_paper.py`, `NotebookPaper` |
 | main button | The one filled button of a page, for what the learner does next. | `mark_main` | `src/tabliczka/ui/gui/appearance.py`, `mark_main` |
