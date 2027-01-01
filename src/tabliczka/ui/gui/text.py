@@ -12,7 +12,6 @@ LARGEST_FACTOR_LABELS_BY_ID = {
     "division_with_remainder": "Największy dzielnik i iloraz:",
 }
 QUESTION_COUNT_LABEL = "Liczba pytań:"
-DEFAULT_LARGEST_NUMBER_TEXT = "jak zwykle"
 NO_LARGEST_FACTOR_TEXT = "bez limitu"
 NO_QUESTION_COUNT_TEXT = "bez limitu"
 START_BUTTON_TEXT = "Zaczynamy!"

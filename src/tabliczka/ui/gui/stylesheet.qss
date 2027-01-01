@@ -17,6 +17,9 @@ QSpinBox, QLabel[limit="true"] {
 QLabel[limit="true"] {
     padding-right: 8px;
 }
+QSpinBox[untouched="true"] {
+    color: $faded_ink_colour;
+}
 QPushButton {
     border: 3px solid $ink_colour;
     background: $field_colour;

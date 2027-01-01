@@ -5,7 +5,7 @@ from string import Template
 
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QFontDatabase
-from PySide6.QtWidgets import QApplication, QLabel, QPushButton
+from PySide6.QtWidgets import QApplication, QLabel, QPushButton, QSpinBox
 
 PAPER_COLOUR = "#FCFEFF"
 GRID_COLOUR = "#D5E4F0"
@@ -52,6 +52,14 @@ def load_font() -> None:
 def mark_limit(label: QLabel) -> None:
     """Show the label small, as one of a limit."""
     label.setProperty("limit", "true")
+
+
+def mark_untouched(box: QSpinBox, *, untouched: bool) -> None:
+    """Show the box's number lighter while it is untouched."""
+    box.setProperty("untouched", untouched)
+    # Qt applies a changed property's style only when asked to.
+    box.style().unpolish(box)
+    box.style().polish(box)
 
 
 def mark_main(button: QPushButton) -> None:
