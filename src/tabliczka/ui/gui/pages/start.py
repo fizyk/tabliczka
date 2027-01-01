@@ -13,10 +13,9 @@ from PySide6.QtWidgets import (
 from tabliczka.exercises import get_operations
 from tabliczka.exercises.models import FactorOperationLimits, OperationLimits
 from tabliczka.profiles.models import Profile
-from tabliczka.ui.gui.appearance import mark_limit, mark_main
+from tabliczka.ui.gui.appearance import mark_limit, mark_main, mark_untouched
 from tabliczka.ui.gui.notebook_paper import SquaresLayout
 from tabliczka.ui.gui.text import (
-    DEFAULT_LARGEST_NUMBER_TEXT,
     LARGEST_FACTOR_LABELS_BY_ID,
     LARGEST_NUMBER_LABEL,
     NAME_LABEL,
@@ -48,8 +47,9 @@ class StartPage(QWidget):
             operation_id: QCheckBox(heading)
             for operation_id, heading in OPERATION_HEADINGS_BY_ID.items()
         }
-        self.largest_number_boxes: dict[str, QSpinBox] = {}
+        self.largest_number_boxes: dict[str, LargestNumberBox] = {}
         self.largest_factor_boxes: dict[str, QSpinBox] = {}
+        self.limit_widgets: dict[str, list[QWidget]] = {}
         self.question_count = QSpinBox()
         self.question_count.setMaximum(QUESTION_COUNT_LIMIT)
         self.question_count.setSpecialValueText(NO_QUESTION_COUNT_TEXT)
@@ -70,16 +70,16 @@ class StartPage(QWidget):
         ):
             box = self.operation_boxes[operation.id]
             box.setChecked(operation.id in profile.operation_limits)
-            box.toggled.connect(self.update_enabled)
+            box.toggled.connect(self.update_page)
             layout.place(box, row=row, column=0, columns=5)
             limits = profile.operation_limits.get(operation.id)
-            largest_number = limit_box(
+            largest_number = LargestNumberBox(
                 smallest=operation.smallest_largest_number,
+                default=operation.default_largest_number,
                 chosen=None if limits is None else limits.largest_number,
-                no_limit_text=DEFAULT_LARGEST_NUMBER_TEXT,
             )
             self.largest_number_boxes[operation.id] = largest_number
-            add_limit(
+            number_label = add_limit(
                 layout,
                 LARGEST_NUMBER_LABEL,
                 largest_number,
@@ -87,6 +87,7 @@ class StartPage(QWidget):
                 column=5,
                 label_columns=4,
             )
+            self.limit_widgets[operation.id] = [number_label, largest_number]
             if operation.smallest_largest_factor is None:
                 continue
             largest_factor = limit_box(
@@ -98,18 +99,19 @@ class StartPage(QWidget):
             )
             self.largest_factor_boxes[operation.id] = largest_factor
             label = LARGEST_FACTOR_LABELS_BY_ID[operation.id]
-            add_limit(
+            factor_label = add_limit(
                 layout, label, largest_factor, row=row, column=12, label_columns=6
             )
+            self.limit_widgets[operation.id] += [factor_label, largest_factor]
         count_label = QLabel(QUESTION_COUNT_LABEL)
         count_label.setBuddy(self.question_count)
         layout.place(count_label, row=count_row, column=0, columns=5)
         layout.place(self.question_count, row=count_row, column=5, columns=3)
         layout.place(self.start_button, row=button_row, column=0, columns=6, rows=2)
 
-        self.name.textChanged.connect(self.update_enabled)
+        self.name.textChanged.connect(self.update_page)
         self.name.returnPressed.connect(self.start_button.click)
-        self.update_enabled()
+        self.update_page()
 
     def profile(self) -> Profile:
         """Return the typed name and the chosen operations and limits."""
@@ -136,7 +138,7 @@ class StartPage(QWidget):
 
     def chosen_limits(self, operation_id: str) -> OperationLimits:
         """Return the limits chosen for the operation with the given id."""
-        largest_number = chosen_limit(self.largest_number_boxes[operation_id])
+        largest_number = self.largest_number_boxes[operation_id].chosen()
         largest_factor = self.largest_factor_boxes.get(operation_id)
         if largest_factor is None:
             return OperationLimits(largest_number)
@@ -146,15 +148,41 @@ class StartPage(QWidget):
         """Return the chosen number of questions, or ``None`` for no limit."""
         return self.question_count.value() or None
 
-    def update_enabled(self) -> None:
-        """Allow only the limits of chosen operations to be changed.
+    def update_page(self) -> None:
+        """Show only the limits of chosen operations.
 
         Allow starting only with a name and at least one operation.
         """
-        for limit_boxes in (self.largest_number_boxes, self.largest_factor_boxes):
-            for operation_id, box in limit_boxes.items():
-                box.setEnabled(self.operation_boxes[operation_id].isChecked())
+        for operation_id, widgets in self.limit_widgets.items():
+            for widget in widgets:
+                widget.setVisible(self.operation_boxes[operation_id].isChecked())
         self.start_button.setEnabled(bool(self.learner_name() and self.operation_ids()))
+
+
+class LargestNumberBox(QSpinBox):
+    """A box for an operation's largest number, showing the one a drill would use.
+
+    Without a chosen number it shows the operation's default, in a lighter colour,
+    until its value first changes.
+    """
+
+    def __init__(self, *, smallest: int, default: int, chosen: int | None) -> None:
+        """Show the chosen number, or else the default one."""
+        super().__init__()
+        self.setRange(smallest, LARGEST_NUMBER_LIMIT)
+        self.setValue(default if chosen is None else chosen)
+        self.untouched = chosen is None
+        mark_untouched(self, untouched=self.untouched)
+        self.valueChanged.connect(self.pick)
+
+    def pick(self) -> None:
+        """Take the shown number as the chosen one."""
+        self.untouched = False
+        mark_untouched(self, untouched=False)
+
+    def chosen(self) -> int | None:
+        """Return the chosen number, or ``None`` to use the default one."""
+        return None if self.untouched else self.value()
 
 
 def limit_box(*, smallest: int, chosen: int | None, no_limit_text: str) -> QSpinBox:
@@ -177,14 +205,18 @@ def add_limit(
     row: int,
     column: int,
     label_columns: int,
-) -> None:
-    """Put the label in the row, starting at the column, and the box after it."""
+) -> QLabel:
+    """Put the label in the row, starting at the column, and the box after it.
+
+    Return the label.
+    """
     label = QLabel(text)
     label.setBuddy(box)
     label.setAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
     mark_limit(label)
     layout.place(label, row=row, column=column, columns=label_columns)
     layout.place(box, row=row, column=column + label_columns, columns=3)
+    return label
 
 
 def chosen_limit(box: QSpinBox) -> int | None:

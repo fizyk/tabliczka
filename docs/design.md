@@ -25,7 +25,7 @@ for.
 | `GRID_COLOUR` | The squares. |
 | `MARGIN_LINE_COLOUR` | The margin line only, never text. |
 | `INK_COLOUR` | Text, borders and the main button, and right answers. |
-| `FADED_INK_COLOUR` | What is no longer current, such as a crossed-out answer, and a disabled main button. |
+| `FADED_INK_COLOUR` | What is no longer current, such as a crossed-out answer, a default limit not yet changed, and a disabled main button. |
 | `MISTAKE_COLOUR` | The correction of a wrong answer. |
 | `FOCUS_COLOUR` | The border of the field or button with the keyboard focus. |
 | `FIELD_COLOUR` | Fields and buttons, and text on the main button. |
