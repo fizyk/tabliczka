@@ -1,0 +1,41 @@
+QLabel, QCheckBox, QLineEdit, QPushButton {
+    color: $ink_colour;
+    font-family: "$font_family";
+    font-size: 20px;
+}
+QLineEdit {
+    padding: 0 8px;
+    border: 2px solid $ink_colour;
+    background: $field_colour;
+    selection-background-color: $ink_colour;
+    selection-color: $field_colour;
+}
+QSpinBox, QLabel[limit="true"] {
+    font-family: "$font_family";
+    font-size: 16px;
+}
+QLabel[limit="true"] {
+    padding-right: 8px;
+}
+QPushButton {
+    border: 3px solid $ink_colour;
+    background: $field_colour;
+}
+QPushButton:pressed {
+    background: $grid_colour;
+}
+QPushButton[main="true"] {
+    background: $ink_colour;
+    color: $field_colour;
+    font-weight: bold;
+}
+QPushButton[main="true"]:pressed {
+    background: $faded_ink_colour;
+}
+QLineEdit:focus, QPushButton:focus {
+    border-color: $focus_colour;
+}
+QPushButton[main="true"]:disabled {
+    border-color: $faded_ink_colour;
+    background: $faded_ink_colour;
+}

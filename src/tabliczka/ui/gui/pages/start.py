@@ -1,9 +1,8 @@
 """The first page, asking for the learner's name and the drill."""
 
+from PySide6.QtCore import Qt
 from PySide6.QtWidgets import (
     QCheckBox,
-    QFormLayout,
-    QGridLayout,
     QLabel,
     QLineEdit,
     QPushButton,
@@ -14,6 +13,8 @@ from PySide6.QtWidgets import (
 from tabliczka.exercises import get_operations
 from tabliczka.exercises.models import FactorOperationLimits, OperationLimits
 from tabliczka.profiles.models import Profile
+from tabliczka.ui.gui.appearance import mark_limit, mark_main
+from tabliczka.ui.gui.notebook_paper import SquaresLayout
 from tabliczka.ui.gui.text import (
     DEFAULT_LARGEST_NUMBER_TEXT,
     LARGEST_FACTOR_LABELS_BY_ID,
@@ -29,6 +30,7 @@ from tabliczka.ui.text import OPERATION_HEADINGS_BY_ID
 
 LARGEST_NUMBER_LIMIT = 1000
 QUESTION_COUNT_LIMIT = 1000
+FIRST_OPERATION_ROW = 2
 
 
 class StartPage(QWidget):
@@ -53,14 +55,23 @@ class StartPage(QWidget):
         self.question_count.setSpecialValueText(NO_QUESTION_COUNT_TEXT)
         self.question_count.setValue(profile.question_count or 0)
         self.start_button = QPushButton(START_BUTTON_TEXT)
+        mark_main(self.start_button)
 
-        operations = QWidget()
-        operations_layout = QGridLayout(operations)
-        for row, operation in enumerate(get_operations(list(self.operation_boxes))):
+        count_row = FIRST_OPERATION_ROW + len(self.operation_boxes)
+        button_row = count_row + 2
+        layout = SquaresLayout(self, rows=button_row + 2, columns=21)
+        name_label = QLabel(NAME_LABEL)
+        name_label.setBuddy(self.name)
+        layout.place(name_label, row=0, column=0, columns=5)
+        layout.place(self.name, row=0, column=5, columns=12)
+        layout.place(QLabel(OPERATIONS_LABEL), row=1, column=0, columns=5)
+        for row, operation in enumerate(
+            get_operations(list(self.operation_boxes)), start=FIRST_OPERATION_ROW
+        ):
             box = self.operation_boxes[operation.id]
             box.setChecked(operation.id in profile.operation_limits)
             box.toggled.connect(self.update_enabled)
-            operations_layout.addWidget(box, row, 0)
+            layout.place(box, row=row, column=0, columns=5)
             limits = profile.operation_limits.get(operation.id)
             largest_number = limit_box(
                 smallest=operation.smallest_largest_number,
@@ -68,7 +79,14 @@ class StartPage(QWidget):
                 no_limit_text=DEFAULT_LARGEST_NUMBER_TEXT,
             )
             self.largest_number_boxes[operation.id] = largest_number
-            add_limit(operations_layout, row, 1, LARGEST_NUMBER_LABEL, largest_number)
+            add_limit(
+                layout,
+                LARGEST_NUMBER_LABEL,
+                largest_number,
+                row=row,
+                column=5,
+                label_columns=4,
+            )
             if operation.smallest_largest_factor is None:
                 continue
             largest_factor = limit_box(
@@ -80,12 +98,14 @@ class StartPage(QWidget):
             )
             self.largest_factor_boxes[operation.id] = largest_factor
             label = LARGEST_FACTOR_LABELS_BY_ID[operation.id]
-            add_limit(operations_layout, row, 3, label, largest_factor)
-        layout = QFormLayout(self)
-        layout.addRow(NAME_LABEL, self.name)
-        layout.addRow(OPERATIONS_LABEL, operations)
-        layout.addRow(QUESTION_COUNT_LABEL, self.question_count)
-        layout.addRow(self.start_button)
+            add_limit(
+                layout, label, largest_factor, row=row, column=12, label_columns=6
+            )
+        count_label = QLabel(QUESTION_COUNT_LABEL)
+        count_label.setBuddy(self.question_count)
+        layout.place(count_label, row=count_row, column=0, columns=5)
+        layout.place(self.question_count, row=count_row, column=5, columns=3)
+        layout.place(self.start_button, row=button_row, column=0, columns=6, rows=2)
 
         self.name.textChanged.connect(self.update_enabled)
         self.name.returnPressed.connect(self.start_button.click)
@@ -150,13 +170,21 @@ def limit_box(*, smallest: int, chosen: int | None, no_limit_text: str) -> QSpin
 
 
 def add_limit(
-    layout: QGridLayout, row: int, column: int, text: str, box: QSpinBox
+    layout: SquaresLayout,
+    text: str,
+    box: QSpinBox,
+    *,
+    row: int,
+    column: int,
+    label_columns: int,
 ) -> None:
-    """Put the box and its label in the row, starting at the column."""
+    """Put the label in the row, starting at the column, and the box after it."""
     label = QLabel(text)
     label.setBuddy(box)
-    layout.addWidget(label, row, column)
-    layout.addWidget(box, row, column + 1)
+    label.setAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
+    mark_limit(label)
+    layout.place(label, row=row, column=column, columns=label_columns)
+    layout.place(box, row=row, column=column + label_columns, columns=3)
 
 
 def chosen_limit(box: QSpinBox) -> int | None:

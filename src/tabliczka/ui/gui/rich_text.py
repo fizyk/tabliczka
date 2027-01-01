@@ -5,6 +5,7 @@ from html import escape
 from tabliczka.exercises.models import Question
 from tabliczka.practice.models import Score, Summary
 from tabliczka.releases.models import Release
+from tabliczka.ui.gui.appearance import INK_COLOUR, MISTAKE_COLOUR
 from tabliczka.ui.gui.text import NEW_VERSION_LINK_TEXT, NEW_VERSION_TEXT
 from tabliczka.ui.text import (
     CORRECT_FEEDBACK,
@@ -15,9 +16,6 @@ from tabliczka.ui.text import (
     wrong_feedback,
 )
 
-CORRECT_COLOUR = "green"
-WRONG_COLOUR = "red"
-
 
 def coloured(text: str, colour: str) -> str:
     """Return the text as rich text in the colour."""
@@ -25,29 +23,27 @@ def coloured(text: str, colour: str) -> str:
 
 
 def feedback_html(question: Question, *, correct: bool) -> str:
-    """Return the feedback on an answer to the question, green when correct."""
+    """Return the feedback on an answer to the question, in dark orange when wrong."""
     if correct:
-        return coloured(CORRECT_FEEDBACK, CORRECT_COLOUR)
-    return coloured(wrong_feedback(question), WRONG_COLOUR)
+        return coloured(CORRECT_FEEDBACK, INK_COLOUR)
+    return coloured(wrong_feedback(question), MISTAKE_COLOUR)
 
 
-def summary_html(summary: Summary) -> str:
-    """Return the totals, then the score of each operation, as rich text."""
+def summary_lines(summary: Summary) -> list[str]:
+    """Return a line with the totals, then one for each operation, as rich text."""
     sections = [(SUMMARY_HEADING, summary.total)] + [
         (f"{OPERATION_HEADINGS_BY_ID[operation_id]}:", score)
         for operation_id, score in summary.scores.items()
     ]
-    return "<hr>".join(
-        "<br>".join([heading, *score_lines(score)]) for heading, score in sections
-    )
+    return [f"{heading} {score_html(score)}" for heading, score in sections]
 
 
-def score_lines(score: Score) -> list[str]:
+def score_html(score: Score) -> str:
     """Return the correct count, then the wrong count when there are wrong answers."""
-    lines = [coloured(correct_count(score), CORRECT_COLOUR)]
+    counts = [coloured(correct_count(score), INK_COLOUR)]
     if score.wrong:
-        lines.append(coloured(wrong_count(score), WRONG_COLOUR))
-    return lines
+        counts.append(coloured(wrong_count(score), MISTAKE_COLOUR))
+    return ", ".join(counts)
 
 
 def new_version_html(release: Release) -> str:

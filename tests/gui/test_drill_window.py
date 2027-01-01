@@ -40,8 +40,8 @@ def test_drill_window(qtbot: QtBot, addition_only: None) -> None:
     assert "Niestety, źle, prawidłowy wynik to 2." in window.feedback.text()
     summary = window.pages.currentWidget()
     assert isinstance(summary, SummaryPage)
-    assert "1 - dobrze" in summary.summary_label.text()
-    assert "1 - źle" in summary.summary_label.text()
+    assert "1 - dobrze" in summary.summary_labels[0].text()
+    assert "1 - źle" in summary.summary_labels[0].text()
 
 
 def test_drill_window__stop(qtbot: QtBot, addition_only: None) -> None:
@@ -63,7 +63,7 @@ def test_drill_window__stop(qtbot: QtBot, addition_only: None) -> None:
     # Then
     summary = window.pages.currentWidget()
     assert isinstance(summary, SummaryPage)
-    assert "1 - dobrze" in summary.summary_label.text()
+    assert "1 - dobrze" in summary.summary_labels[0].text()
 
 
 def test_drill_window__saved_profile(qtbot: QtBot, addition_only: None) -> None:
@@ -172,15 +172,15 @@ def test_drill_window__second_drill(qtbot: QtBot, addition_only: None) -> None:
     # Given
     window = shown_window(qtbot)
     first = finish_drill(qtbot, window, "2")
-    assert "2 - dobrze" in first.summary_label.text()
+    assert "2 - dobrze" in first.summary_labels[0].text()
     qtbot.mouseClick(first.start_over_button, Qt.MouseButton.LeftButton)
 
     # When
     second = finish_drill(qtbot, window, "3")
 
     # Then
-    assert "0 - dobrze" in second.summary_label.text()
-    assert "2 - źle" in second.summary_label.text()
+    assert "0 - dobrze" in second.summary_labels[0].text()
+    assert "2 - źle" in second.summary_labels[0].text()
 
 
 @pytest.mark.parametrize("key", [Qt.Key.Key_Return, Qt.Key.Key_Enter])

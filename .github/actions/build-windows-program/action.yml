@@ -14,7 +14,8 @@ runs:
       shell: bash
       run: >-
         uv run --locked --group windows pyinstaller
-        --onedir --windowed --name tabliczka src/tabliczka/__main__.py
+        --onedir --windowed --name tabliczka --collect-data tabliczka
+        src/tabliczka/__main__.py
     - name: Write the licence notices
       shell: bash
       run: |

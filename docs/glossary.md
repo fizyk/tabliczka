@@ -48,7 +48,7 @@ Polish terms are what the learner sees; identifiers are English.
 | correct count (dobrze) | The number of questions answered correctly. | `correct` | `src/tabliczka/practice/models/score.py`, `Score.correct` |
 | wrong count (źle) | The number of questions answered wrongly. | `wrong` | `src/tabliczka/practice/models/score.py`, `Score.wrong` |
 | total | The correct and wrong counts summed over all operations in a drill. | `total` | `src/tabliczka/practice/models/summary.py`, `Summary.total` |
-| summary (Twój wynik to) | The drill's total and each operation's score, shown when a drill ends. | `Summary`; shown by `summary_html` | `src/tabliczka/practice/models/summary.py`, `Summary` |
+| summary (Twój wynik to) | The drill's total and each operation's score, shown when a drill ends. | `Summary`; shown by `summary_lines` | `src/tabliczka/practice/models/summary.py`, `Summary` |
 | heading | The Polish name of an operation, opening its prompts and its section in the summary. | values of `OPERATION_HEADINGS_BY_ID` | `src/tabliczka/ui/text.py`, `OPERATION_HEADINGS_BY_ID` |
 
 ## Profile
@@ -78,9 +78,12 @@ Polish terms are what the learner sees; identifiers are English.
 | question page | The page that asks a drill's questions one at a time. | `QuestionPage` | `src/tabliczka/ui/gui/pages/question.py`, `QuestionPage` |
 | answer button (Odpowiedz) | The button that scores the typed answer, as pressing Enter does. | `answer_button`, with its text in `ANSWER_BUTTON_TEXT` | `src/tabliczka/ui/gui/pages/question.py`, `QuestionPage` |
 | stop button (Koniec) | The button that ends a drill in the window and shows the summary. | `stop_button`, with its text in `STOP_BUTTON_TEXT` | `src/tabliczka/ui/gui/pages/question.py`, `QuestionPage` |
-| summary page | The page that shows a finished drill's summary. | `SummaryPage`; `summary_label` | `src/tabliczka/ui/gui/pages/summary.py`, `SummaryPage` |
+| summary page | The page that shows a finished drill's summary. | `SummaryPage`; `summary_labels` | `src/tabliczka/ui/gui/pages/summary.py`, `SummaryPage` |
 | start over button (Zacznij od nowa) | The button on the summary page that goes back to the start page, which keeps the finished drill's choices. | `start_over_button`, with its text in `START_OVER_BUTTON_TEXT`; `DrillWindow.start_over` | `src/tabliczka/ui/gui/pages/summary.py`, `SummaryPage` |
 | feedback (Dobrze, Niestety, źle) | What the learner is told after each answer: right, or wrong with the correct answer. | `CORRECT_FEEDBACK`, `wrong_feedback`, with the correct answer as said aloud in `answer_text`; coloured by `feedback_html` | `src/tabliczka/ui/text.py` |
+| notebook paper | The squared paper with a margin line that every page of the window lies on. | `NotebookPaper` | `src/tabliczka/ui/gui/notebook_paper.py`, `NotebookPaper` |
+| square | One square of the notebook paper, the unit every position and size on a page is counted in. | `SQUARE_SIZE`; followed by `SquaresLayout` | `src/tabliczka/ui/gui/notebook_paper.py`, `SQUARE_SIZE` |
+| main button | The one filled button of a page, for what the learner does next. | `mark_main` | `src/tabliczka/ui/gui/appearance.py`, `mark_main` |
 | error message (Coś poszło nie tak) | The message the window shows for an unexpected error, with its traceback in the details. | `ERROR_MESSAGE`; shown by `show_error` | `src/tabliczka/ui/gui/text.py`, `ERROR_MESSAGE` |
 | new version notice (Jest już nowa wersja programu) | The line above the pages naming a newer release and linking to its page. | `DrillWindow.new_version_notice`; text in `NEW_VERSION_TEXT`, `NEW_VERSION_LINK_TEXT` | `src/tabliczka/ui/gui/drill_window.py`, `DrillWindow.show_new_version` |
 

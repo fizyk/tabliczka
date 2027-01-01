@@ -1,12 +1,24 @@
 """The window that moves from the start page to the questions to the summary."""
 
 from PySide6.QtCore import Qt
-from PySide6.QtWidgets import QLabel, QMainWindow, QStackedWidget, QVBoxLayout, QWidget
+from PySide6.QtWidgets import (
+    QLabel,
+    QMainWindow,
+    QStackedWidget,
+    QVBoxLayout,
+    QWidget,
+)
 
 from tabliczka.practice import Drill
 from tabliczka.practice.models import Summary
 from tabliczka.profiles import load_profile, save_profile
 from tabliczka.releases.models import Release
+from tabliczka.ui.gui.appearance import STYLESHEET
+from tabliczka.ui.gui.notebook_paper import (
+    MARGIN_LINE_LEFT,
+    SQUARE_SIZE,
+    NotebookPaper,
+)
 from tabliczka.ui.gui.pages.question import QuestionPage
 from tabliczka.ui.gui.pages.start import StartPage
 from tabliczka.ui.gui.pages.summary import SummaryPage
@@ -26,11 +38,15 @@ class DrillWindow(QMainWindow):
         """Show the start page, filled with the saved or an empty profile."""
         super().__init__()
         self.setWindowTitle(WINDOW_TITLE)
+        self.setStyleSheet(STYLESHEET)
         self.start_page = StartPage(load_profile())
         self.pages = QStackedWidget()
+        self.pages.currentChanged.connect(self.fit_page)
         self.pages.addWidget(self.start_page)
         self.feedback = QLabel()
+        self.feedback.setFixedHeight(SQUARE_SIZE)
         self.new_version_notice = QLabel()
+        self.new_version_notice.setFixedHeight(SQUARE_SIZE)
         self.new_version_notice.setOpenExternalLinks(True)
         self.new_version_notice.setTextInteractionFlags(
             Qt.TextInteractionFlag.LinksAccessibleByMouse
@@ -38,12 +54,17 @@ class DrillWindow(QMainWindow):
         )
         self.new_version_notice.hide()
 
-        central = QWidget()
-        layout = QVBoxLayout(central)
+        paper = NotebookPaper()
+        layout = QVBoxLayout(paper)
+        layout.setContentsMargins(
+            MARGIN_LINE_LEFT + SQUARE_SIZE, SQUARE_SIZE, SQUARE_SIZE, 0
+        )
+        layout.setSpacing(0)
         layout.addWidget(self.new_version_notice)
         layout.addWidget(self.pages)
         layout.addWidget(self.feedback)
-        self.setCentralWidget(central)
+        layout.addStretch()
+        self.setCentralWidget(paper)
 
         self.start_page.start_button.clicked.connect(self.start_drill)
 
@@ -86,6 +107,12 @@ class DrillWindow(QMainWindow):
         """Replace the current page with ``page``."""
         self.pages.addWidget(page)
         self.pages.setCurrentWidget(page)
+
+    def fit_page(self) -> None:
+        """Make the pages as high as the current one, so the feedback follows it."""
+        page = self.pages.currentWidget()
+        if page is not None:
+            self.pages.setFixedHeight(page.sizeHint().height())
 
     def show_new_version(self, release: Release) -> None:
         """Show the notice of a newer release above the pages."""
