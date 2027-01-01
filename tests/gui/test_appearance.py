@@ -4,9 +4,9 @@ from pathlib import Path
 from unittest.mock import MagicMock
 
 import pytest
-from PySide6.QtCore import Qt
+from PySide6.QtCore import QPoint, Qt
 from PySide6.QtGui import QColor, QFontDatabase
-from PySide6.QtWidgets import QApplication
+from PySide6.QtWidgets import QApplication, QWidget
 from pytestqt.qtbot import QtBot
 
 from tabliczka.ui.gui.appearance import (
@@ -24,6 +24,7 @@ from tabliczka.ui.gui.notebook_paper import (
     SQUARE_SIZE,
     NotebookPaper,
 )
+from tabliczka.ui.gui.pages.question import QuestionPage
 
 
 def test_load_font(qapp: QApplication) -> None:
@@ -97,3 +98,48 @@ def test_main_button(qtbot: QtBot) -> None:
 
     # Then
     assert image.pixelColor(10, image.height() // 2) == QColor(INK_COLOUR)
+
+
+def assert_on_the_lines(window: DrillWindow) -> None:
+    """Check that the current page's widgets start and end on the paper's lines."""
+    paper = window.centralWidget()
+    page = window.pages.currentWidget()
+    assert paper is not None
+    assert page is not None
+    shown = [
+        widget
+        for widget in page.findChildren(
+            QWidget, options=Qt.FindChildOption.FindDirectChildrenOnly
+        )
+        if widget.isVisible()
+    ]
+    assert shown
+    for widget in shown:
+        top_left = widget.mapTo(paper, QPoint(0, 0))
+        edges = (top_left.x(), top_left.y(), widget.width(), widget.height())
+        assert [edge % SQUARE_SIZE for edge in edges] == [0, 0, 0, 0]
+    assert window.feedback.y() % SQUARE_SIZE == 0
+    assert window.feedback.height() == SQUARE_SIZE
+
+
+@pytest.mark.parametrize("operation_id", ["multiplication", "division_with_remainder"])
+def test_pages__on_the_lines(qtbot: QtBot, operation_id: str) -> None:
+    """Every page lies on the paper's lines, also in a window of another size."""
+    # Given
+    window = DrillWindow()
+    qtbot.addWidget(window)
+    window.start_page.name.setText("Ala")
+    window.start_page.operation_boxes[operation_id].setChecked(True)
+    window.resize(1111, 777)
+    window.show()
+    assert_on_the_lines(window)
+
+    # When / Then
+    window.start_page.start_button.click()
+    question_page = window.pages.currentWidget()
+    assert isinstance(question_page, QuestionPage)
+    QApplication.processEvents()
+    assert_on_the_lines(window)
+    question_page.stop_button.click()
+    QApplication.processEvents()
+    assert_on_the_lines(window)

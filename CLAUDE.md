@@ -91,7 +91,8 @@ Views stay in `ui/`; a domain package holds no view code.
   which asks GitHub in the background and, for a newer release, has `DrillWindow`
   show the notice above the pages; any failure stays silent. `appearance.py` holds
   the colours, the stylesheet and the bundled font from `fonts/`, and
-  `notebook_paper.py` draws `NotebookPaper`, the squared page behind the pages.
+  `notebook_paper.py` draws `NotebookPaper`, the squared page behind the pages, and
+  holds `SquaresLayout`, which every page is laid out with.
   Follow `docs/design.md` in any change to how the window looks.
 
 New drills (printable worksheets and others; see the GitHub issues) should pass

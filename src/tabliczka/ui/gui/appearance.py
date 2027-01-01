@@ -28,7 +28,6 @@ QLabel, QCheckBox, QLineEdit, QPushButton {{
     font-size: 20px;
 }}
 QLineEdit {{
-    min-height: 40px;
     padding: 0 8px;
     border: 2px solid {INK_COLOUR};
     background: {FIELD_COLOUR};
@@ -39,12 +38,10 @@ QSpinBox, QLabel[limit="true"] {{
     font-family: "{FONT_FAMILY}";
     font-size: 16px;
 }}
-QSpinBox {{
-    min-height: 32px;
+QLabel[limit="true"] {{
+    padding-right: 8px;
 }}
 QPushButton {{
-    min-height: 50px;
-    padding: 0 24px;
     border: 3px solid {INK_COLOUR};
     background: {FIELD_COLOUR};
 }}

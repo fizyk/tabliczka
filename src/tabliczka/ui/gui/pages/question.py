@@ -1,19 +1,18 @@
 """The page that asks a drill's questions one at a time."""
 
-from PySide6.QtCore import QLocale, Signal
+from PySide6.QtCore import QLocale, Qt, Signal
 from PySide6.QtGui import QIntValidator
 from PySide6.QtWidgets import (
-    QHBoxLayout,
     QLabel,
     QLineEdit,
     QPushButton,
-    QVBoxLayout,
     QWidget,
 )
 
 from tabliczka.exercises.models import Question
 from tabliczka.practice import Drill
 from tabliczka.ui.gui.appearance import mark_main
+from tabliczka.ui.gui.notebook_paper import SquaresLayout
 from tabliczka.ui.gui.text import ANSWER_BUTTON_TEXT, STOP_BUTTON_TEXT
 from tabliczka.ui.text import REMAINDER_WORD, greeting, question_text
 
@@ -53,17 +52,15 @@ class QuestionPage(QWidget):
         mark_main(self.answer_button)
         self.stop_button = QPushButton(STOP_BUTTON_TEXT)
 
-        answer_row = QHBoxLayout()
-        answer_row.addWidget(self.given_answer)
-        answer_row.addWidget(self.remainder_label)
-        answer_row.addWidget(self.given_remainder)
-        layout = QVBoxLayout(self)
-        layout.setContentsMargins(0, 0, 0, 0)
-        layout.addWidget(QLabel(greeting(name)))
-        layout.addWidget(self.question_label)
-        layout.addLayout(answer_row)
-        layout.addWidget(self.answer_button)
-        layout.addWidget(self.stop_button)
+        self.remainder_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        layout = SquaresLayout(self, rows=8, columns=21)
+        layout.place(QLabel(greeting(name)), row=0, column=0, columns=21)
+        layout.place(self.question_label, row=2, column=0, columns=21)
+        layout.place(self.given_answer, row=3, column=0, columns=4)
+        layout.place(self.remainder_label, row=3, column=4, columns=2)
+        layout.place(self.given_remainder, row=3, column=6, columns=4)
+        layout.place(self.answer_button, row=5, column=0, columns=6, rows=2)
+        layout.place(self.stop_button, row=5, column=7, columns=4, rows=2)
 
         self.given_answer.returnPressed.connect(self.submit)
         self.given_remainder.returnPressed.connect(self.submit)

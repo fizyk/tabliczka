@@ -29,23 +29,21 @@ def feedback_html(question: Question, *, correct: bool) -> str:
     return coloured(wrong_feedback(question), MISTAKE_COLOUR)
 
 
-def summary_html(summary: Summary) -> str:
-    """Return the totals, then the score of each operation, as rich text."""
+def summary_lines(summary: Summary) -> list[str]:
+    """Return a line with the totals, then one for each operation, as rich text."""
     sections = [(SUMMARY_HEADING, summary.total)] + [
         (f"{OPERATION_HEADINGS_BY_ID[operation_id]}:", score)
         for operation_id, score in summary.scores.items()
     ]
-    return "<hr>".join(
-        "<br>".join([heading, *score_lines(score)]) for heading, score in sections
-    )
+    return [f"{heading} {score_html(score)}" for heading, score in sections]
 
 
-def score_lines(score: Score) -> list[str]:
+def score_html(score: Score) -> str:
     """Return the correct count, then the wrong count when there are wrong answers."""
-    lines = [coloured(correct_count(score), INK_COLOUR)]
+    counts = [coloured(correct_count(score), INK_COLOUR)]
     if score.wrong:
-        lines.append(coloured(wrong_count(score), MISTAKE_COLOUR))
-    return lines
+        counts.append(coloured(wrong_count(score), MISTAKE_COLOUR))
+    return ", ".join(counts)
 
 
 def new_version_html(release: Release) -> str:

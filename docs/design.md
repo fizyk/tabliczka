@@ -12,7 +12,9 @@ page says what each is for.
   one in each block of two by two squares, 80 px wide.
 - A red margin line after the third square. Page content starts one square after it,
   at 160 px, and stays one square away from the other edges.
-- Sizes and distances on a page are whole squares wherever the content allows.
+- Everything on a page starts and ends on a line of the paper, and a row of text is one
+  square high. `SquaresLayout` places widgets by counting squares; use it for every
+  page.
 
 ## Colours
 
@@ -43,7 +45,7 @@ The font is Andika, regular and bold, made for people learning to read.
 
 ## Fields and buttons
 
-- Square corners. Fields and buttons the child uses are at least 44 px high.
+- Square corners. Fields are one square high and buttons two.
 - Each page has at most one main button, filled with ink, for what comes next. The
   others are outlined.
 - Limits keep the system's number box, with its arrows.
