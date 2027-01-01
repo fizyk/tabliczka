@@ -1,6 +1,7 @@
 """The window's colours, font and stylesheet, as docs/design.md describes them."""
 
 from pathlib import Path
+from string import Template
 
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QFontDatabase
@@ -21,49 +22,16 @@ FONT_PATHS = (
     Path(__file__).parent / "fonts" / "Andika-Bold.ttf",
 )
 
-STYLESHEET = f"""
-QLabel, QCheckBox, QLineEdit, QPushButton {{
-    color: {INK_COLOUR};
-    font-family: "{FONT_FAMILY}";
-    font-size: 20px;
-}}
-QLineEdit {{
-    padding: 0 8px;
-    border: 2px solid {INK_COLOUR};
-    background: {FIELD_COLOUR};
-    selection-background-color: {INK_COLOUR};
-    selection-color: {FIELD_COLOUR};
-}}
-QSpinBox, QLabel[limit="true"] {{
-    font-family: "{FONT_FAMILY}";
-    font-size: 16px;
-}}
-QLabel[limit="true"] {{
-    padding-right: 8px;
-}}
-QPushButton {{
-    border: 3px solid {INK_COLOUR};
-    background: {FIELD_COLOUR};
-}}
-QPushButton:pressed {{
-    background: {GRID_COLOUR};
-}}
-QPushButton[main="true"] {{
-    background: {INK_COLOUR};
-    color: {FIELD_COLOUR};
-    font-weight: bold;
-}}
-QPushButton[main="true"]:pressed {{
-    background: {FADED_INK_COLOUR};
-}}
-QLineEdit:focus, QPushButton:focus {{
-    border-color: {FOCUS_COLOUR};
-}}
-QPushButton[main="true"]:disabled {{
-    border-color: {FADED_INK_COLOUR};
-    background: {FADED_INK_COLOUR};
-}}
-"""
+STYLESHEET = Template(
+    (Path(__file__).parent / "stylesheet.qss").read_text(encoding="utf-8")
+).substitute(
+    font_family=FONT_FAMILY,
+    grid_colour=GRID_COLOUR,
+    ink_colour=INK_COLOUR,
+    faded_ink_colour=FADED_INK_COLOUR,
+    focus_colour=FOCUS_COLOUR,
+    field_colour=FIELD_COLOUR,
+)
 
 
 def use_light_colours(application: QApplication) -> None:
@@ -74,7 +42,6 @@ def use_light_colours(application: QApplication) -> None:
 def load_font() -> None:
     """Make the bundled font available to the window."""
     for path in FONT_PATHS:
-        # Loading the font from its bytes instead crashed Qt on first use.
         if QFontDatabase.addApplicationFont(str(path)) == -1:
             raise RuntimeError(
                 f"Qt cannot read the bundled font {path.name}. "

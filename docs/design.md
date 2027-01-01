@@ -3,8 +3,9 @@
 The window looks like a page of a squared maths notebook. It helps a child of 8 to 10
 focus on one question, so it is calm: no mascots, points, sounds, timers or animation.
 
-The values are in `src/tabliczka/ui/gui/appearance.py` and `notebook_paper.py`. This
-page says what each is for.
+The colours are in `src/tabliczka/ui/gui/appearance.py`, the sizes of text and borders
+in `stylesheet.qss` and the squares in `notebook_paper.py`. This page says what each is
+for.
 
 ## Paper
 
