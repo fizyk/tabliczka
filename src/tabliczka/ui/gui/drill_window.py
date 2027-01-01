@@ -17,8 +17,6 @@ from tabliczka.ui.gui.text import WINDOW_TITLE
 class DrillWindow(QMainWindow):
     """Asks for the name and the drill, runs the drill, then shows the summary.
 
-    From the summary the learner can go back to the start page for another drill.
-
     The start page shows the profile saved at the last start, and each start saves
     it. The feedback on the last answer stays below the pages, and the notice of a
     newer release, once there is one, above them.

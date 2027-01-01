@@ -8,7 +8,7 @@ from tabliczka.ui.gui.text import START_OVER_BUTTON_TEXT
 
 
 class SummaryPage(QWidget):
-    """Shows a drill's summary, above a button to start over."""
+    """Shows a drill's summary."""
 
     def __init__(self, summary: Summary) -> None:
         """Show the totals, then the score of each operation."""
