@@ -13,6 +13,7 @@ from PySide6.QtWidgets import (
 
 from tabliczka.exercises.models import Question
 from tabliczka.practice import Drill
+from tabliczka.ui.gui.appearance import mark_main
 from tabliczka.ui.gui.text import ANSWER_BUTTON_TEXT, STOP_BUTTON_TEXT
 from tabliczka.ui.text import REMAINDER_WORD, greeting, question_text
 
@@ -49,6 +50,7 @@ class QuestionPage(QWidget):
         self.given_remainder = QLineEdit()
         self.given_remainder.setValidator(whole_number_validator(self.given_remainder))
         self.answer_button = QPushButton(ANSWER_BUTTON_TEXT)
+        mark_main(self.answer_button)
         self.stop_button = QPushButton(STOP_BUTTON_TEXT)
 
         answer_row = QHBoxLayout()
@@ -56,6 +58,7 @@ class QuestionPage(QWidget):
         answer_row.addWidget(self.remainder_label)
         answer_row.addWidget(self.given_remainder)
         layout = QVBoxLayout(self)
+        layout.setContentsMargins(0, 0, 0, 0)
         layout.addWidget(QLabel(greeting(name)))
         layout.addWidget(self.question_label)
         layout.addLayout(answer_row)

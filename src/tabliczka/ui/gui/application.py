@@ -6,6 +6,7 @@ from types import TracebackType
 
 from PySide6.QtWidgets import QApplication, QMessageBox
 
+from tabliczka.ui.gui.appearance import load_font, use_light_colours
 from tabliczka.ui.gui.drill_window import DrillWindow
 from tabliczka.ui.gui.new_version_check import NewVersionCheck
 from tabliczka.ui.gui.text import ERROR_MESSAGE, WINDOW_TITLE
@@ -32,6 +33,8 @@ def main() -> None:
     """
     application = QApplication(sys.argv)
     sys.excepthook = show_error
+    use_light_colours(application)
+    load_font()
     window = DrillWindow()
     window.show()
     if getattr(sys, "frozen", False):

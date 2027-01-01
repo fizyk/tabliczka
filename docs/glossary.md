@@ -79,6 +79,8 @@ Polish terms are what the learner sees; identifiers are English.
 | answer button (Odpowiedz) | The button that scores the typed answer, as pressing Enter does. | `answer_button`, with its text in `ANSWER_BUTTON_TEXT` | `src/tabliczka/ui/gui/pages/question.py`, `QuestionPage` |
 | stop button (Koniec) | The button that ends a drill in the window and shows the summary. | `stop_button`, with its text in `STOP_BUTTON_TEXT` | `src/tabliczka/ui/gui/pages/question.py`, `QuestionPage` |
 | feedback (Dobrze, Niestety, źle) | What the learner is told after each answer: right, or wrong with the correct answer. | `CORRECT_FEEDBACK`, `wrong_feedback`, with the correct answer as said aloud in `answer_text`; coloured by `feedback_html` | `src/tabliczka/ui/text.py` |
+| notebook paper | The squared paper with a margin line that every page of the window lies on. | `NotebookPaper` | `src/tabliczka/ui/gui/notebook_paper.py`, `NotebookPaper` |
+| main button | The one filled button of a page, for what the learner does next. | `mark_main` | `src/tabliczka/ui/gui/appearance.py`, `mark_main` |
 | error message (Coś poszło nie tak) | The message the window shows for an unexpected error, with its traceback in the details. | `ERROR_MESSAGE`; shown by `show_error` | `src/tabliczka/ui/gui/text.py`, `ERROR_MESSAGE` |
 | new version notice (Jest już nowa wersja programu) | The line above the pages naming a newer release and linking to its page. | `DrillWindow.new_version_notice`; text in `NEW_VERSION_TEXT`, `NEW_VERSION_LINK_TEXT` | `src/tabliczka/ui/gui/drill_window.py`, `DrillWindow.show_new_version` |
 

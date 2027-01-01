@@ -14,6 +14,7 @@ from PySide6.QtWidgets import (
 from tabliczka.exercises import get_operations
 from tabliczka.exercises.models import FactorOperationLimits, OperationLimits
 from tabliczka.profiles.models import Profile
+from tabliczka.ui.gui.appearance import mark_limit, mark_main
 from tabliczka.ui.gui.text import (
     DEFAULT_LARGEST_NUMBER_TEXT,
     LARGEST_FACTOR_LABELS_BY_ID,
@@ -53,9 +54,11 @@ class StartPage(QWidget):
         self.question_count.setSpecialValueText(NO_QUESTION_COUNT_TEXT)
         self.question_count.setValue(profile.question_count or 0)
         self.start_button = QPushButton(START_BUTTON_TEXT)
+        mark_main(self.start_button)
 
         operations = QWidget()
         operations_layout = QGridLayout(operations)
+        operations_layout.setContentsMargins(0, 0, 0, 0)
         for row, operation in enumerate(get_operations(list(self.operation_boxes))):
             box = self.operation_boxes[operation.id]
             box.setChecked(operation.id in profile.operation_limits)
@@ -82,6 +85,7 @@ class StartPage(QWidget):
             label = LARGEST_FACTOR_LABELS_BY_ID[operation.id]
             add_limit(operations_layout, row, 3, label, largest_factor)
         layout = QFormLayout(self)
+        layout.setContentsMargins(0, 0, 0, 0)
         layout.addRow(NAME_LABEL, self.name)
         layout.addRow(OPERATIONS_LABEL, operations)
         layout.addRow(QUESTION_COUNT_LABEL, self.question_count)
@@ -155,6 +159,7 @@ def add_limit(
     """Put the box and its label in the row, starting at the column."""
     label = QLabel(text)
     label.setBuddy(box)
+    mark_limit(label)
     layout.addWidget(label, row, column)
     layout.addWidget(box, row, column + 1)
 

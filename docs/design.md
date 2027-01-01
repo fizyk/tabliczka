@@ -1,0 +1,49 @@
+# Design of the window
+
+The window looks like a page of a squared maths notebook. It helps a child of 8 to 10
+focus on one question, so it is calm: no mascots, points, sounds, timers or animation.
+
+The values are in `src/tabliczka/ui/gui/appearance.py` and `notebook_paper.py`. This
+page says what each is for.
+
+## Paper
+
+- Squares of 40 px, drawn from the top left corner of the window. Large digits stand
+  one in each block of two by two squares, 80 px wide.
+- A red margin line after the third square. Page content starts one square after it,
+  at 160 px, and stays one square away from the other edges.
+- Sizes and distances on a page are whole squares wherever the content allows.
+
+## Colours
+
+| Name | Used for |
+|---|---|
+| `PAPER_COLOUR` | The page. |
+| `GRID_COLOUR` | The squares. |
+| `MARGIN_LINE_COLOUR` | The margin line only, never text. |
+| `INK_COLOUR` | Text, borders and the main button, and right answers. |
+| `FADED_INK_COLOUR` | What is no longer current, such as a crossed-out answer, and a disabled main button. |
+| `MISTAKE_COLOUR` | The correction of a wrong answer. |
+| `FOCUS_COLOUR` | The border of the field or button with the keyboard focus. |
+| `FIELD_COLOUR` | Fields and buttons, and text on the main button. |
+
+Colour never carries a meaning alone: a word, a mark or a crossing out says it too.
+Nobody has to tell red from green. The colours stay the same in the system's dark mode.
+
+## Text
+
+The font is Andika, regular and bold, made for people learning to read.
+
+| Text | Size |
+|---|---|
+| Digits of the current question | 68 px |
+| The result heading of the summary | 56 px, bold |
+| Labels, buttons and ordinary text | 20 px or more |
+| Limits, set by the parent | 16 px |
+
+## Fields and buttons
+
+- Square corners. Fields and buttons the child uses are at least 44 px high.
+- Each page has at most one main button, filled with ink, for what comes next. The
+  others are outlined.
+- Limits keep the system's number box, with its arrows.

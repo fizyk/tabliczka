@@ -10,10 +10,10 @@ from tabliczka.ui.gui.rich_text import feedback_html, summary_html
 @pytest.mark.parametrize(
     ("correct", "html"),
     [
-        (True, '<span style="color: green">Dobrze!</span>'),
+        (True, '<span style="color: #1B2A5B">Dobrze!</span>'),
         (
             False,
-            '<span style="color: red">Niestety, źle, prawidłowy wynik to 2.</span>',
+            '<span style="color: #A84300">Niestety, źle, prawidłowy wynik to 2.</span>',
         ),
     ],
 )
@@ -33,7 +33,8 @@ def test_feedback_html__remainder() -> None:
 
     # When / Then
     assert feedback_html(question, correct=False) == (
-        '<span style="color: red">Niestety, źle, prawidłowy wynik to 3 reszty 2.</span>'
+        '<span style="color: #A84300">'
+        "Niestety, źle, prawidłowy wynik to 3 reszty 2.</span>"
     )
 
 
@@ -50,9 +51,9 @@ def test_summary_html() -> None:
 
     # Then
     assert html == (
-        'Twój wynik to:<br><span style="color: green">2 - dobrze</span>'
-        '<br><span style="color: red">1 - źle</span>'
-        '<hr>Dodawanie:<br><span style="color: green">2 - dobrze</span>'
-        '<hr>Odejmowanie:<br><span style="color: green">0 - dobrze</span>'
-        '<br><span style="color: red">1 - źle</span>'
+        'Twój wynik to:<br><span style="color: #1B2A5B">2 - dobrze</span>'
+        '<br><span style="color: #A84300">1 - źle</span>'
+        '<hr>Dodawanie:<br><span style="color: #1B2A5B">2 - dobrze</span>'
+        '<hr>Odejmowanie:<br><span style="color: #1B2A5B">0 - dobrze</span>'
+        '<br><span style="color: #A84300">1 - źle</span>'
     )

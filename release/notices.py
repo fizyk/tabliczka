@@ -19,6 +19,7 @@ from PySide6.QtCore import qVersion
 
 PROGRAM_NAME = "tabliczka"
 QT_FOR_PYTHON_NAMES = {"pyside6-essentials", "shiboken6"}
+FONT_LICENCE_PATH = Path(__file__).parent.parent / "src/tabliczka/ui/gui/fonts/OFL.txt"
 LGPL_TEXT_PATH = Path(__file__).with_name("LGPL-3.0.txt")
 
 
@@ -105,8 +106,14 @@ def package_notice(bundled: Distribution) -> str:
     return "\n\n".join([title, *licence_texts(bundled)])
 
 
+def font_notice() -> str:
+    """Return the licence notice of the bundled font."""
+    licence = FONT_LICENCE_PATH.read_text(encoding="utf-8").strip()
+    return f"{heading('Andika (OFL-1.1)')}\n\n{licence}"
+
+
 def notices() -> str:
-    """Return the notices of every library bundled into the program."""
+    """Return the notices of everything bundled into the program."""
     program_version = distribution(PROGRAM_NAME).version
     bundled = sorted(
         bundled_distributions(PROGRAM_NAME),
@@ -132,10 +139,12 @@ def notices() -> str:
     sections = [
         f"{PROGRAM_NAME} {program_version} is licensed under the GNU General Public "
         "License,\nversion 3 or later, in LICENSE.txt beside this file. "
-        "It bundles Python and the\nlibraries below, each under its own licence.",
+        "It bundles Python, the\nfont and the libraries below, each under its own "
+        "licence.",
         python_notice(),
         qt_for_python_notice(program_version, pyside_versions.pop()),
         *(package_notice(found) for found in bundled if found not in qt_for_python),
+        font_notice(),
         heading("GNU Lesser General Public License, version 3"),
         LGPL_TEXT_PATH.read_text(encoding="utf-8").strip(),
     ]

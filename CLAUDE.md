@@ -13,6 +13,7 @@ uv run tabliczka                             # the window
 uv run python -m tabliczka                   # the same window
 prek run --all-files                         # formatters, linters, ty
 uv run --group windows pyinstaller --onedir --windowed --name tabliczka \
+  --collect-data tabliczka \
   src/tabliczka/__main__.py                  # the Windows program, built on Windows
 uv run --group windows python release/notices.py dist/NOTICES.txt
 cp LICENSE dist/LICENSE.txt                  # both go into the installer
@@ -88,7 +89,10 @@ Views stay in `ui/`; a domain package holds no view code.
   holds `main`, which shows any unexpected error in a message. In the packaged program
   only (`sys.frozen`), `main` starts `NewVersionCheck` from `new_version_check.py`,
   which asks GitHub in the background and, for a newer release, has `DrillWindow`
-  show the notice above the pages; any failure stays silent.
+  show the notice above the pages; any failure stays silent. `appearance.py` holds
+  the colours, the stylesheet and the bundled font from `fonts/`, and
+  `notebook_paper.py` draws `NotebookPaper`, the squared page behind the pages.
+  Follow `docs/design.md` in any change to how the window looks.
 
 New drills (printable worksheets and others; see the GitHub issues) should pass
 different operations or arguments to `Drill`, not add new question logic; a new
@@ -104,8 +108,8 @@ to `main` too, keeping the installer as the run's artifact. The installer instal
 for the current account only; its `AppId` must never change, or a newer version
 would not replace the installed one. Beside it in the release go `LICENSE.txt` and
 `NOTICES.txt`, also installed with the program, which `release/notices.py` writes
-from the locked runtime dependencies; it fails on a new dependency that ships no
-licence file. The workflow's steps
+from the locked runtime dependencies and the bundled font; it fails on a new
+dependency that ships no licence file. The workflow's steps
 are composite actions in `.github/actions/`, whose longer scripts are
 `release/test-installer.ps1` and `release/release-notes.sh`.
 
@@ -131,7 +135,7 @@ this order:
 - Interface copy, read by the child: everything in `ui/text.py` and
   `ui/gui/text.py`.
 - Exception messages, read by the developer: `raise` in `exercises/`,
-  `practice/`, `profiles/` and `releases/`.
+  `practice/`, `profiles/`, `releases/` and `ui/gui/`.
 - Release notes, read by the parent: `newsfragments/*.rst` except `*.misc.rst`,
   built into `CHANGES.rst` and each GitHub Release.
 - Developer notes, read by the developer: `newsfragments/*.misc.rst`, kept out of

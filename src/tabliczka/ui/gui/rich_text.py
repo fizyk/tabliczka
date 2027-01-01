@@ -5,6 +5,7 @@ from html import escape
 from tabliczka.exercises.models import Question
 from tabliczka.practice.models import Score, Summary
 from tabliczka.releases.models import Release
+from tabliczka.ui.gui.appearance import INK_COLOUR, MISTAKE_COLOUR
 from tabliczka.ui.gui.text import NEW_VERSION_LINK_TEXT, NEW_VERSION_TEXT
 from tabliczka.ui.text import (
     CORRECT_FEEDBACK,
@@ -15,9 +16,6 @@ from tabliczka.ui.text import (
     wrong_feedback,
 )
 
-CORRECT_COLOUR = "green"
-WRONG_COLOUR = "red"
-
 
 def coloured(text: str, colour: str) -> str:
     """Return the text as rich text in the colour."""
@@ -25,10 +23,10 @@ def coloured(text: str, colour: str) -> str:
 
 
 def feedback_html(question: Question, *, correct: bool) -> str:
-    """Return the feedback on an answer to the question, green when correct."""
+    """Return the feedback on an answer to the question, in dark orange when wrong."""
     if correct:
-        return coloured(CORRECT_FEEDBACK, CORRECT_COLOUR)
-    return coloured(wrong_feedback(question), WRONG_COLOUR)
+        return coloured(CORRECT_FEEDBACK, INK_COLOUR)
+    return coloured(wrong_feedback(question), MISTAKE_COLOUR)
 
 
 def summary_html(summary: Summary) -> str:
@@ -44,9 +42,9 @@ def summary_html(summary: Summary) -> str:
 
 def score_lines(score: Score) -> list[str]:
     """Return the correct count, then the wrong count when there are wrong answers."""
-    lines = [coloured(correct_count(score), CORRECT_COLOUR)]
+    lines = [coloured(correct_count(score), INK_COLOUR)]
     if score.wrong:
-        lines.append(coloured(wrong_count(score), WRONG_COLOUR))
+        lines.append(coloured(wrong_count(score), MISTAKE_COLOUR))
     return lines
 
 
