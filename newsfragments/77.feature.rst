@@ -1,1 +1,0 @@
-The window now looks like a page of a squared maths notebook, with larger letters in a font made for children learning to read. Mistakes are marked in dark orange instead of red.

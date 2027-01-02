@@ -3,6 +3,17 @@ CHANGELOG
 
 .. towncrier release notes start
 
+tabliczka 0.13.0 (2027-01-02)
+=============================
+
+Features
+--------
+
+- The start page shows the largest number each operation will use instead of "jak zwykle", and shows limits only for the ticked operations. (`#25 <https://github.com/fizyk/tabliczka/issues/25>`__)
+- The summary has a "Zacznij od nowa" button that goes back to the start page, so there is no need to close the program to practise again. (`#29 <https://github.com/fizyk/tabliczka/issues/29>`__)
+- The window now looks like a page of a squared maths notebook, with larger letters in a font made for children learning to read. Mistakes are marked in dark orange instead of red. (`#77 <https://github.com/fizyk/tabliczka/issues/77>`__)
+
+
 tabliczka 0.12.0 (2026-12-31)
 =============================
 

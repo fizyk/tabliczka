@@ -1,1 +1,0 @@
-The start page shows the largest number each operation will use instead of "jak zwykle", and shows limits only for the ticked operations.
