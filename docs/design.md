@@ -9,8 +9,9 @@ for.
 
 ## Paper
 
-- Squares of 40 px, drawn from the top left corner of the window. Large digits stand
-  one in each block of two by two squares, 80 px wide.
+- Squares of 40 px, drawn from the top left corner of the window. Large digits are two
+  squares high. Each digit takes one square of width, so a number reads as one, and a
+  sign such as `×` or `=` takes two.
 - A red margin line after the third square. Page content starts one square after it,
   at 160 px, and stays one square away from the other edges.
 - Everything on a page starts and ends on a line of the paper, and a row of text is one

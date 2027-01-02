@@ -1,1 +1,1 @@
-The question now stands alone in large digits, with the answer field right after it, and the top of the page shows which question it is, such as "Pytanie 7 z 20". Multiplication is written with "×", and the window is wider.
+The question now stands alone in large digits, with the answer field right after it, and the top of the page shows which question it is, such as "Pytanie 7 z 20". Multiplication is written with "×".

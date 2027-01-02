@@ -1,4 +1,4 @@
-"""Polish copy the window shows: headings, progress, question and feedback."""
+"""Polish copy the window shows."""
 
 from tabliczka.exercises.models import Question
 from tabliczka.practice.models import Score
@@ -19,7 +19,7 @@ SUMMARY_HEADING = "Twój wynik to:"
 
 
 def progress_text(number: int, question_count: int | None) -> str:
-    """Return which question is asked, and of how many when the drill has a number."""
+    """Return the question's number, with the total if there is one."""
     if question_count is None:
         return f"Pytanie {number}"
     return f"Pytanie {number} z {question_count}"

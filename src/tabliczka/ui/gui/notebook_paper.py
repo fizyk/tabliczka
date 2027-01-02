@@ -8,8 +8,8 @@ from tabliczka.ui.gui.appearance import GRID_COLOUR, MARGIN_LINE_COLOUR, PAPER_C
 SQUARE_SIZE = 40
 MARGIN_LINE_LEFT = 3 * SQUARE_SIZE
 MARGIN_LINE_WIDTH = 2
-# The width of every page, enough for the longest question and its answer field.
-PAGE_COLUMNS = 25
+# The width of every page.
+PAGE_COLUMNS = 21
 
 
 class NotebookPaper(QWidget):

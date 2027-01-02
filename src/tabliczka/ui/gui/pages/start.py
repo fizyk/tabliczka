@@ -10,6 +10,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from tabliczka.core.constants import LARGEST_NUMBER_LIMIT
 from tabliczka.exercises import get_operations
 from tabliczka.exercises.models import FactorOperationLimits, OperationLimits
 from tabliczka.profiles.models import Profile
@@ -27,7 +28,6 @@ from tabliczka.ui.gui.text import (
 )
 from tabliczka.ui.text import OPERATION_HEADINGS_BY_ID
 
-LARGEST_NUMBER_LIMIT = 1000
 QUESTION_COUNT_LIMIT = 1000
 FIRST_OPERATION_ROW = 2
 

@@ -252,13 +252,20 @@ def test_question_page__progress(
 
 
 @pytest.mark.parametrize(
-    ("expression", "cells"),
-    [("6×7", ["6", "×", "7", "="]), ("31²", ["3", "1", "²", "="])],
+    ("expression", "cells", "widths"),
+    [
+        ("42×7", ["4", "2", "×", "7", "="], [40, 40, 80, 40, 80]),
+        ("31²", ["3", "1", "²", "="], [40, 40, 40, 80]),
+    ],
 )
 def test_question_page__digits(
-    qtbot: QtBot, addition_only: None, expression: str, cells: list[str]
+    qtbot: QtBot,
+    addition_only: None,
+    expression: str,
+    cells: list[str],
+    widths: list[int],
 ) -> None:
-    """Each character stands in its own cell, also after a longer question."""
+    """Digits stand together and signs apart, also after a longer question."""
     # Given
     page = shown_page(qtbot, Question("1000:1000", 1, "division"))
 
@@ -272,7 +279,7 @@ def test_question_page__digits(
     edges = [place(page, cell) for cell in shown]
     assert [
         (left, right - left, bottom - top) for left, top, right, bottom in edges
-    ] == [(index * 80, 80, 80) for index in range(len(cells))]
+    ] == [(sum(widths[:index]), width, 80) for index, width in enumerate(widths)]
 
 
 @pytest.mark.parametrize(

@@ -9,6 +9,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from tabliczka.core.constants import LARGEST_NUMBER_LIMIT
 from tabliczka.exercises.models import Question
 from tabliczka.practice import Drill
 from tabliczka.ui.gui.appearance import mark_digits, mark_main
@@ -16,13 +17,12 @@ from tabliczka.ui.gui.notebook_paper import (
     PAGE_COLUMNS,
     SquaresLayout,
 )
-from tabliczka.ui.gui.question_digits import CELL_SQUARES, QuestionDigits
+from tabliczka.ui.gui.question_digits import DIGIT_ROWS, QuestionDigits
 from tabliczka.ui.gui.text import ANSWER_BUTTON_TEXT, STOP_BUTTON_TEXT
 from tabliczka.ui.text import REMAINDER_WORD, progress_text, question_text
 
 ANSWER_COLUMNS = 5
-# The digits of the largest answer the limits allow, 1000.
-ANSWER_LENGTH = 4
+ANSWER_LENGTH = len(str(LARGEST_NUMBER_LIMIT))
 REMAINDER_LABEL_COLUMNS = 2
 STOP_COLUMNS = 4
 
@@ -79,8 +79,6 @@ class QuestionPage(QWidget):
             column=0,
             columns=PAGE_COLUMNS - STOP_COLUMNS,
         )
-        self.show_question(next(self.questions))
-        # Placed last, so that Tab reaches it after the answer button.
         self.squares.place(
             self.stop_button,
             row=0,
@@ -88,6 +86,10 @@ class QuestionPage(QWidget):
             columns=STOP_COLUMNS,
             rows=2,
         )
+        self.show_question(next(self.questions))
+        self.setTabOrder(self.given_answer, self.given_remainder)
+        self.setTabOrder(self.given_remainder, self.answer_button)
+        self.setTabOrder(self.answer_button, self.stop_button)
 
         self.given_answer.returnPressed.connect(self.submit)
         self.given_remainder.returnPressed.connect(self.submit)
@@ -115,13 +117,13 @@ class QuestionPage(QWidget):
 
     def place_answer(self) -> None:
         """Put the answer field right after the question, the rest below the field."""
-        answer_column = CELL_SQUARES * len(question_text(self.question))
+        answer_column = self.question_digits.columns
         self.squares.place(
             self.question_digits,
             row=3,
             column=0,
             columns=answer_column,
-            rows=CELL_SQUARES,
+            rows=DIGIT_ROWS,
         )
         self.squares.place(
             self.given_answer,
