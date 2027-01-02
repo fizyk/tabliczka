@@ -5,7 +5,13 @@ from string import Template
 
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QFontDatabase
-from PySide6.QtWidgets import QApplication, QLabel, QPushButton, QSpinBox
+from PySide6.QtWidgets import (
+    QApplication,
+    QLabel,
+    QPushButton,
+    QSpinBox,
+    QWidget,
+)
 
 PAPER_COLOUR = "#FCFEFF"
 GRID_COLOUR = "#D5E4F0"
@@ -47,6 +53,11 @@ def load_font() -> None:
                 f"Qt cannot read the bundled font {path.name}. "
                 "Install the program again."
             )
+
+
+def mark_digits(widget: QWidget) -> None:
+    """Show the widget's text as large as the digits of a question."""
+    widget.setProperty("digits", "true")
 
 
 def mark_limit(label: QLabel) -> None:

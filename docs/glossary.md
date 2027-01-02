@@ -27,7 +27,7 @@ Polish terms are what the learner sees; identifiers are English.
 | power (potęga) | The square or the cube of a base, the number its largest number limits. | `power` | `src/tabliczka/exercises/service.py`, `largest_base` |
 | question | One exercise put to the learner, with its expected answer. | `Question` | `src/tabliczka/exercises/models/question.py`, `Question` |
 | expression | The arithmetic a question asks about, such as `2+4`. | `expression` | `src/tabliczka/exercises/models/question.py`, `Question.expression` |
-| prompt (Ile to) | The text of a question as shown to the learner: the operation's heading and the expression. | `question_text` | `src/tabliczka/ui/text.py`, `question_text` |
+| prompt | A question as shown to the learner: the expression and `=`, one character to a cell. | `question_text`; shown by `QuestionDigits` | `src/tabliczka/ui/text.py`, `question_text` |
 | answer (expected answer) | The correct result of a question; in division with remainder, the quotient. | `answer` | `src/tabliczka/exercises/models/question.py`, `Question.answer` |
 | remainder (reszty, Ile reszty?) | What a division with remainder leaves over, asked for after the quotient; questions answered with one number have none. | `Question.remainder`; `REMAINDER_WORD` in the copy and the window | `src/tabliczka/exercises/models/question.py`, `Question.remainder` |
 | largest number (max, Największa liczba) | The highest value of the largest number in a question: the sum for addition, the minuend for subtraction, the product for multiplication, the dividend for division and division with remainder, the square or the cube for squares and cubes. | `largest_number`; `LARGEST_NUMBER_LABEL` in the window | `src/tabliczka/exercises/models/operation.py`, `Operation.generate` |
@@ -49,7 +49,7 @@ Polish terms are what the learner sees; identifiers are English.
 | wrong count (źle) | The number of questions answered wrongly. | `wrong` | `src/tabliczka/practice/models/score.py`, `Score.wrong` |
 | total | The correct and wrong counts summed over all operations in a drill. | `total` | `src/tabliczka/practice/models/summary.py`, `Summary.total` |
 | summary (Twój wynik to) | The drill's total and each operation's score, shown when a drill ends. | `Summary`; shown by `summary_lines` | `src/tabliczka/practice/models/summary.py`, `Summary` |
-| heading | The Polish name of an operation, opening its prompts and its section in the summary. | values of `OPERATION_HEADINGS_BY_ID` | `src/tabliczka/ui/text.py`, `OPERATION_HEADINGS_BY_ID` |
+| heading | The Polish name of an operation, naming it on the start page and opening its section in the summary. | values of `OPERATION_HEADINGS_BY_ID` | `src/tabliczka/ui/text.py`, `OPERATION_HEADINGS_BY_ID` |
 
 ## Profile
 
@@ -57,7 +57,7 @@ Polish terms are what the learner sees; identifiers are English.
 |---|---|---|---|
 | profile | The learner name and the drill: the operations, each one's limits and the number of questions, as chosen on the start page and saved for each user account at each start. | `Profile`; returned by `StartPage.profile`, shown by `StartPage` | `src/tabliczka/profiles/models/profile.py`, `Profile` |
 | empty profile | The profile of a user account with none saved: no learner name, no operations and no limit on the number of questions. | `Profile` | `src/tabliczka/profiles/repository.py`, `ProfileRepository.read` |
-| learner name (imię ucznia) | The name the program greets the learner by. | `name`, `Profile.name` | `src/tabliczka/profiles/models/profile.py`, `Profile.name` |
+| learner name (imię ucznia) | The name the learner types on the start page, kept in the profile. | `name`, `Profile.name` | `src/tabliczka/profiles/models/profile.py`, `Profile.name` |
 | profile file | The JSON file in the user account's app data folder that keeps the profile. | `profile_path`; file name `PROFILE_FILE_NAME` | `src/tabliczka/profiles/service.py`, `profile_path` |
 
 ## Releases
@@ -78,6 +78,8 @@ Polish terms are what the learner sees; identifiers are English.
 | question page | The page that asks a drill's questions one at a time. | `QuestionPage` | `src/tabliczka/ui/gui/pages/question.py`, `QuestionPage` |
 | answer button (Odpowiedz) | The button that scores the typed answer, as pressing Enter does. | `answer_button`, with its text in `ANSWER_BUTTON_TEXT` | `src/tabliczka/ui/gui/pages/question.py`, `QuestionPage` |
 | stop button (Koniec) | The button that ends a drill in the window and shows the summary. | `stop_button`, with its text in `STOP_BUTTON_TEXT` | `src/tabliczka/ui/gui/pages/question.py`, `QuestionPage` |
+| progress (Pytanie 7 z 20) | The top line of the question page: the number of the current question, and the number of questions when the drill has one. | `progress_text`; `QuestionPage.progress_label` | `src/tabliczka/ui/text.py`, `progress_text` |
+| cell | The squares holding one character of the prompt: two high, and one wide, or two for a sign. | `cell_columns`, `DIGIT_ROWS` | `src/tabliczka/ui/gui/question_digits.py`, `QuestionDigits` |
 | summary page | The page that shows a finished drill's summary. | `SummaryPage`; `summary_labels` | `src/tabliczka/ui/gui/pages/summary.py`, `SummaryPage` |
 | start over button (Zacznij od nowa) | The button on the summary page that goes back to the start page, which keeps the finished drill's choices. | `start_over_button`, with its text in `START_OVER_BUTTON_TEXT`; `DrillWindow.start_over` | `src/tabliczka/ui/gui/pages/summary.py`, `SummaryPage` |
 | feedback (Dobrze, Niestety, źle) | What the learner is told after each answer: right, or wrong with the correct answer. | `CORRECT_FEEDBACK`, `wrong_feedback`, with the correct answer as said aloud in `answer_text`; coloured by `feedback_html` | `src/tabliczka/ui/text.py` |

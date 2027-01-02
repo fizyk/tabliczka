@@ -170,7 +170,7 @@ def test_questions__limits_per_operation(monkeypatch: pytest.MonkeyPatch) -> Non
     sums = [question.answer for question in questions[::2]]
     assert 30 < max(sums) <= 100
     for question in questions[1::2]:
-        first, second = (int(factor) for factor in question.expression.split("x"))
+        first, second = (int(factor) for factor in question.expression.split("×"))
         assert first <= 10 and second <= 10
         assert question.answer <= 30
 

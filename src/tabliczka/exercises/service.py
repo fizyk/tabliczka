@@ -85,7 +85,7 @@ class Multiply:
     ) -> Question:
         """Return a multiplication question, each pair of factors equally likely."""
         x, y = choice(factor_pairs(largest_number, largest_factor=largest_factor))
-        return Question(f"{x}x{y}", x * y, self.id)
+        return Question(f"{x}×{y}", x * y, self.id)
 
 
 class Divide:

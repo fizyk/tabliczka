@@ -10,6 +10,9 @@ QLineEdit {
     selection-background-color: $ink_colour;
     selection-color: $field_colour;
 }
+QLabel[digits="true"], QLineEdit[digits="true"] {
+    font-size: 68px;
+}
 QSpinBox, QLabel[limit="true"] {
     font-family: "$font_family";
     font-size: 16px;
