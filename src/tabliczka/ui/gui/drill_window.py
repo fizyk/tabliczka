@@ -76,7 +76,7 @@ class DrillWindow(QMainWindow):
             profile.operation_limits,
             question_count=profile.question_count,
         )
-        page = QuestionPage(profile.name, drill)
+        page = QuestionPage(drill)
         page.answered.connect(
             lambda question, correct: self.feedback.setText(
                 feedback_html(question, correct=correct)

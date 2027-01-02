@@ -14,7 +14,7 @@ from tabliczka.exercises import get_operations
 from tabliczka.exercises.models import FactorOperationLimits, OperationLimits
 from tabliczka.profiles.models import Profile
 from tabliczka.ui.gui.appearance import mark_limit, mark_main, mark_untouched
-from tabliczka.ui.gui.notebook_paper import SquaresLayout
+from tabliczka.ui.gui.notebook_paper import PAGE_COLUMNS, SquaresLayout
 from tabliczka.ui.gui.text import (
     LARGEST_FACTOR_LABELS_BY_ID,
     LARGEST_NUMBER_LABEL,
@@ -59,7 +59,7 @@ class StartPage(QWidget):
 
         count_row = FIRST_OPERATION_ROW + len(self.operation_boxes)
         button_row = count_row + 2
-        layout = SquaresLayout(self, rows=button_row + 2, columns=21)
+        layout = SquaresLayout(self, rows=button_row + 2, columns=PAGE_COLUMNS)
         name_label = QLabel(NAME_LABEL)
         name_label.setBuddy(self.name)
         layout.place(name_label, row=0, column=0, columns=5)

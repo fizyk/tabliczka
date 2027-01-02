@@ -39,14 +39,15 @@ The font is Andika, regular and bold, made for people learning to read.
 
 | Text | Size |
 |---|---|
-| Digits of the current question, from #78 on | 68 px |
+| Digits of the current question and of the answer typed | 68 px |
 | The result heading of the summary, from #80 on | 56 px, bold |
 | Labels, buttons and ordinary text | 20 px or more |
 | Limits, set by the parent | 16 px |
 
 ## Fields and buttons
 
-- Square corners. Fields are one square high and buttons two.
+- Square corners. Fields are one square high and buttons two. The fields for an answer
+  are two squares high, as high as the question's digits.
 - Each page has at most one main button, filled with ink, for what comes next. The
   others are outlined.
 - Limits keep the system's number box, with its arrows.

@@ -31,7 +31,7 @@ def test_drill_window(qtbot: QtBot, addition_only: None) -> None:
     assert isinstance(page, QuestionPage)
 
     # When / Then
-    assert page.question_label.text() == "Dodawanie: Ile to 1+1?"
+    assert page.question_digits.text() == "1+1="
     qtbot.keyClicks(page.given_answer, "2")
     qtbot.keyClick(page.given_answer, Qt.Key.Key_Return)
     assert "Dobrze!" in window.feedback.text()

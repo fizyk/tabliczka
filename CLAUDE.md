@@ -75,12 +75,13 @@ Views stay in `ui/`; a domain package holds no view code.
   compares the versions with `packaging`'s `Version`. It does no networking.
 - `__main__.py` - the entry point PyInstaller packages; it opens the window.
 - `ui/text.py` - the Polish copy the window shows: each operation's heading in
-  `OPERATION_HEADINGS_BY_ID`, the greeting, the question, the feedback and the
+  `OPERATION_HEADINGS_BY_ID`, the progress, the question, the feedback and the
   summary lines.
 - `ui/gui/` - the window, one thing per module. `pages/start.py`, `pages/question.py`
   and `pages/summary.py` hold one page each: `StartPage` returns the name and the
   drill as one `Profile` and is built from one, `QuestionPage` asks one question
-  at a time and reports each answer with its `answered` signal, and `SummaryPage`
+  at a time, its digits shown by `question_digits.py`, and reports each answer with its
+  `answered` signal, and `SummaryPage`
   shows the summary. `drill_window.py` holds `DrillWindow`, which builds the start
   page from the loaded profile, saves it again at each start, moves between the
   pages and shows the feedback; pages never touch each other's widgets.

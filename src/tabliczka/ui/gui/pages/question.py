@@ -11,10 +11,29 @@ from PySide6.QtWidgets import (
 
 from tabliczka.exercises.models import Question
 from tabliczka.practice import Drill
-from tabliczka.ui.gui.appearance import mark_main
-from tabliczka.ui.gui.notebook_paper import SquaresLayout
+from tabliczka.ui.gui.appearance import mark_digits, mark_main
+from tabliczka.ui.gui.notebook_paper import (
+    PAGE_COLUMNS,
+    SquaresLayout,
+)
+from tabliczka.ui.gui.question_digits import CELL_SQUARES, QuestionDigits
 from tabliczka.ui.gui.text import ANSWER_BUTTON_TEXT, STOP_BUTTON_TEXT
-from tabliczka.ui.text import REMAINDER_WORD, greeting, question_text
+from tabliczka.ui.text import REMAINDER_WORD, progress_text, question_text
+
+ANSWER_COLUMNS = 5
+# The digits of the largest answer the limits allow, 1000.
+ANSWER_LENGTH = 4
+REMAINDER_LABEL_COLUMNS = 2
+STOP_COLUMNS = 4
+
+
+def answer_field() -> QLineEdit:
+    """Return a field for a whole number, in digits as large as the question's."""
+    field = QLineEdit()
+    field.setMaxLength(ANSWER_LENGTH)
+    field.setValidator(whole_number_validator(field))
+    mark_digits(field)
+    return field
 
 
 def whole_number_validator(parent: QWidget) -> QIntValidator:
@@ -37,47 +56,101 @@ class QuestionPage(QWidget):
     answered = Signal(Question, bool)
     finished = Signal()
 
-    def __init__(self, name: str, drill: Drill) -> None:
+    def __init__(self, drill: Drill) -> None:
         """Ask the drill's first question."""
         super().__init__()
         self.drill = drill
         self.questions = drill.questions()
-        self.question_label = QLabel()
-        self.given_answer = QLineEdit()
-        self.given_answer.setValidator(whole_number_validator(self.given_answer))
+        self.question_number = 0
+        self.progress_label = QLabel()
+        self.question_digits = QuestionDigits()
+        self.given_answer = answer_field()
         self.remainder_label = QLabel(REMAINDER_WORD)
-        self.given_remainder = QLineEdit()
-        self.given_remainder.setValidator(whole_number_validator(self.given_remainder))
+        self.given_remainder = answer_field()
         self.answer_button = QPushButton(ANSWER_BUTTON_TEXT)
         mark_main(self.answer_button)
         self.stop_button = QPushButton(STOP_BUTTON_TEXT)
 
         self.remainder_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        layout = SquaresLayout(self, rows=8, columns=21)
-        layout.place(QLabel(greeting(name)), row=0, column=0, columns=21)
-        layout.place(self.question_label, row=2, column=0, columns=21)
-        layout.place(self.given_answer, row=3, column=0, columns=4)
-        layout.place(self.remainder_label, row=3, column=4, columns=2)
-        layout.place(self.given_remainder, row=3, column=6, columns=4)
-        layout.place(self.answer_button, row=5, column=0, columns=6, rows=2)
-        layout.place(self.stop_button, row=5, column=7, columns=4, rows=2)
+        self.squares = SquaresLayout(self, rows=12, columns=PAGE_COLUMNS)
+        self.squares.place(
+            self.progress_label,
+            row=0,
+            column=0,
+            columns=PAGE_COLUMNS - STOP_COLUMNS,
+        )
+        self.show_question(next(self.questions))
+        # Placed last, so that Tab reaches it after the answer button.
+        self.squares.place(
+            self.stop_button,
+            row=0,
+            column=PAGE_COLUMNS - STOP_COLUMNS,
+            columns=STOP_COLUMNS,
+            rows=2,
+        )
 
         self.given_answer.returnPressed.connect(self.submit)
         self.given_remainder.returnPressed.connect(self.submit)
         self.answer_button.clicked.connect(self.submit)
         self.stop_button.clicked.connect(lambda: self.finished.emit())
-        self.show_question(next(self.questions))
 
     def asks_remainder(self) -> bool:
         """Return whether the current question asks for a remainder."""
         return self.question.remainder is not None
 
     def show_question(self, question: Question) -> None:
-        """Show the question, with the remainder field only when it asks for one."""
+        """Show the next question and its number.
+
+        The remainder field shows only when the question asks for one.
+        """
         self.question = question
-        self.question_label.setText(question_text(question))
+        self.question_number += 1
+        self.progress_label.setText(
+            progress_text(self.question_number, self.drill.question_count)
+        )
+        self.question_digits.show_text(question_text(question))
+        self.place_answer()
         self.remainder_label.setVisible(self.asks_remainder())
         self.given_remainder.setVisible(self.asks_remainder())
+
+    def place_answer(self) -> None:
+        """Put the answer field right after the question, the rest below the field."""
+        answer_column = CELL_SQUARES * len(question_text(self.question))
+        self.squares.place(
+            self.question_digits,
+            row=3,
+            column=0,
+            columns=answer_column,
+            rows=CELL_SQUARES,
+        )
+        self.squares.place(
+            self.given_answer,
+            row=3,
+            column=answer_column,
+            columns=ANSWER_COLUMNS,
+            rows=2,
+        )
+        self.squares.place(
+            self.remainder_label,
+            row=6,
+            column=answer_column - REMAINDER_LABEL_COLUMNS,
+            columns=REMAINDER_LABEL_COLUMNS,
+            rows=2,
+        )
+        self.squares.place(
+            self.given_remainder,
+            row=6,
+            column=answer_column,
+            columns=ANSWER_COLUMNS,
+            rows=2,
+        )
+        self.squares.place(
+            self.answer_button,
+            row=9,
+            column=answer_column,
+            columns=ANSWER_COLUMNS,
+            rows=2,
+        )
 
     def submit(self) -> None:
         """Score the typed answer, then ask the next question or finish.

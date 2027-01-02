@@ -1,4 +1,4 @@
-"""Polish copy the window shows: headings, greeting, question and feedback."""
+"""Polish copy the window shows: headings, progress, question and feedback."""
 
 from tabliczka.exercises.models import Question
 from tabliczka.practice.models import Score
@@ -18,15 +18,16 @@ REMAINDER_WORD = "reszty"
 SUMMARY_HEADING = "Twój wynik to:"
 
 
-def greeting(name: str) -> str:
-    """Return the welcome for the learner."""
-    return f"Witaj {name}!"
+def progress_text(number: int, question_count: int | None) -> str:
+    """Return which question is asked, and of how many when the drill has a number."""
+    if question_count is None:
+        return f"Pytanie {number}"
+    return f"Pytanie {number} z {question_count}"
 
 
 def question_text(question: Question) -> str:
-    """Return the question as asked: the operation's heading and the expression."""
-    heading = OPERATION_HEADINGS_BY_ID[question.operation_id]
-    return f"{heading}: Ile to {question.expression}?"
+    """Return the question as asked: the expression and an equals sign."""
+    return f"{question.expression}="
 
 
 def answer_text(question: Question) -> str:

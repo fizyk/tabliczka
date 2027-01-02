@@ -8,6 +8,8 @@ from tabliczka.ui.gui.appearance import GRID_COLOUR, MARGIN_LINE_COLOUR, PAPER_C
 SQUARE_SIZE = 40
 MARGIN_LINE_LEFT = 3 * SQUARE_SIZE
 MARGIN_LINE_WIDTH = 2
+# The width of every page, enough for the longest question and its answer field.
+PAGE_COLUMNS = 25
 
 
 class NotebookPaper(QWidget):
@@ -49,6 +51,10 @@ class SquaresLayout(QGridLayout):
     def place(
         self, widget: QWidget, *, row: int, column: int, columns: int, rows: int = 1
     ) -> None:
-        """Put the widget on the given squares, filling them exactly."""
+        """Put the widget on the given squares, filling them exactly.
+
+        A widget already placed moves there.
+        """
+        self.removeWidget(widget)
         widget.setFixedSize(columns * SQUARE_SIZE, rows * SQUARE_SIZE)
         self.addWidget(widget, row, column, rows, columns)

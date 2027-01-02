@@ -114,6 +114,10 @@ def assert_on_the_lines(window: DrillWindow) -> None:
         if widget.isVisible()
     ]
     assert shown
+    if isinstance(page, QuestionPage):
+        cells = [cell for cell in page.question_digits.cells if cell.isVisible()]
+        assert cells
+        shown += cells
     for widget in shown:
         top_left = widget.mapTo(paper, QPoint(0, 0))
         edges = (top_left.x(), top_left.y(), widget.width(), widget.height())

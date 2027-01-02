@@ -31,7 +31,7 @@ from tabliczka.exercises.service import (
     [
         (ADD, (6, 2), "2+4", 6, None, "add"),
         (SUBTRACT, (6, 2), "6-2", 4, None, "subtract"),
-        (MULTIPLY, (), "6x2", 12, None, "multiplication"),
+        (MULTIPLY, (), "6×2", 12, None, "multiplication"),
         (DIVIDE, (), "12:6", 2, None, "division"),
         (DIVIDE_WITH_REMAINDER, (3,), "15:6", 2, 3, "division_with_remainder"),
         (SQUARE, (6,), "6²", 36, None, "square"),
